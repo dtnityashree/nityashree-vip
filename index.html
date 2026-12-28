@@ -1,69 +1,529 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Nityashree — a fictional AI-generated virtual creator exploring fashion, fitness and travel.">
+<meta name="description" content="Nityashree — a fictional AI-generated virtual creator.">
 <title>NITYASHREE | VIP</title>
+
 <style>
-:root{--bg:#09070f;--panel:#171020;--muted:#c2b6cc;--pink:#f08acb;--violet:#a78bfa;--line:#382742}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#3b1744 0,transparent 38%),var(--bg);color:#fff;font-family:Inter,system-ui,Arial,sans-serif}
-a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}
-.brand{font-weight:900;letter-spacing:.16em;font-size:18px}.brand span{color:var(--pink)}
-nav{display:flex;gap:24px;color:var(--muted);font-size:14px}nav a:hover{color:#fff}
-.hero{display:grid;grid-template-columns:1fr .88fr;gap:48px;align-items:center;padding:70px 0 64px}
-.eyebrow{color:var(--pink);font-size:11px;letter-spacing:.24em;font-weight:850}
-h1{font-size:clamp(44px,7vw,78px);line-height:.98;margin:17px 0 20px;letter-spacing:-.045em}
-h1 em{font-style:normal;color:var(--pink)}
-.lead{color:var(--muted);line-height:1.8;max-width:550px;font-size:16px}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.btn{display:inline-block;padding:13px 20px;border-radius:999px;font-weight:800;background:linear-gradient(110deg,var(--pink),var(--violet));color:#170d20;border:0}
-.btn.secondary{background:transparent;color:#fff;border:1px solid #6c5278}
-.portrait-wrap{position:relative;padding:10px;border:1px solid #694b72;border-radius:28px;background:linear-gradient(145deg,#4a2853,#17101f);box-shadow:0 22px 80px #0009}
-.portrait{display:block;width:100%;height:540px;object-fit:cover;object-position:center 27%;border-radius:20px}
-.portrait-label{position:absolute;left:25px;bottom:25px;padding:12px 16px;border-radius:14px;background:#100b18dc;border:1px solid #ffffff24;backdrop-filter:blur(8px)}
-.portrait-label strong{display:block;letter-spacing:.13em;font-size:13px}.portrait-label small{color:#d8c5e4}
-section{padding:36px 0 58px}h2{font-size:32px;margin:10px 0}.sub{color:var(--muted);margin:0 0 25px;line-height:1.7}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:linear-gradient(150deg,#1d1528,#100c17);border:1px solid var(--line);border-radius:20px;padding:22px}
-.card h3{margin:10px 0}.price{font-size:29px;font-weight:900;color:var(--pink);margin:12px 0}
-.card p{color:var(--muted);line-height:1.65;font-size:14px;min-height:44px}
-.tag{font-size:10px;letter-spacing:.16em;color:#d8b5e8;font-weight:850}
-.notice{margin:8px 0 35px;border:1px solid #5b4267;background:#1a1222;border-radius:16px;padding:18px;color:#d7c9df;line-height:1.7;font-size:13px}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}
-@media(max-width:760px){nav{gap:14px;font-size:12px}.hero{grid-template-columns:1fr;padding:45px 0;gap:28px}.portrait{height:440px}.grid{grid-template-columns:1fr}header{align-items:flex-start;gap:15px;flex-direction:column}}
+:root {
+  --bg:#09070f;
+  --panel:#171020;
+  --muted:#c2b6cc;
+  --pink:#f08acb;
+  --violet:#a78bfa;
+  --line:#382742;
+}
+
+* { box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 75% 0%,#3b1744 0,transparent 38%),var(--bg);
+  color:white;
+  font-family:Inter,system-ui,Arial,sans-serif;
+}
+
+a { color:inherit;text-decoration:none; }
+
+.wrap { width:min(1120px,92%);margin:auto; }
+
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:22px 0;
+  border-bottom:1px solid var(--line);
+  flex-wrap:wrap;
+  gap:15px;
+}
+
+.brand {
+  font-weight:900;
+  letter-spacing:.16em;
+  font-size:18px;
+}
+
+.brand span { color:var(--pink); }
+
+nav {
+  display:flex;
+  gap:18px;
+  color:var(--muted);
+  font-size:14px;
+  flex-wrap:wrap;
+}
+
+nav a:hover { color:white; }
+
+.hero {
+  display:grid;
+  grid-template-columns:1fr .88fr;
+  gap:48px;
+  align-items:center;
+  padding:65px 0;
+}
+
+.eyebrow {
+  color:var(--pink);
+  font-size:11px;
+  letter-spacing:.24em;
+  font-weight:850;
+}
+
+h1 {
+  font-size:clamp(44px,7vw,78px);
+  line-height:.98;
+  margin:17px 0 20px;
+}
+
+h1 em {
+  font-style:normal;
+  color:var(--pink);
+}
+
+.lead,.sub {
+  color:var(--muted);
+  line-height:1.8;
+}
+
+.actions {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:28px;
+}
+
+.btn {
+  display:inline-block;
+  padding:13px 20px;
+  border-radius:999px;
+  font-weight:800;
+  background:linear-gradient(110deg,var(--pink),var(--violet));
+  color:#170d20;
+}
+
+.btn.secondary {
+  background:transparent;
+  color:white;
+  border:1px solid #6c5278;
+}
+
+.portrait-wrap {
+  padding:10px;
+  border:1px solid #694b72;
+  border-radius:28px;
+  background:linear-gradient(145deg,#4a2853,#17101f);
+}
+
+.portrait {
+  display:block;
+  width:100%;
+  height:520px;
+  object-fit:cover;
+  object-position:center 27%;
+  border-radius:20px;
+}
+
+.portrait-label {
+  padding:12px;
+  color:#d8c5e4;
+}
+
+section { padding:35px 0 55px; }
+
+h2 { font-size:32px;margin:10px 0; }
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+
+.card {
+  background:linear-gradient(150deg,#1d1528,#100c17);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:22px;
+}
+
+.card h3 { margin:10px 0; }
+
+.card p {
+  color:var(--muted);
+  line-height:1.65;
+  font-size:14px;
+}
+
+.price {
+  font-size:29px;
+  font-weight:900;
+  color:var(--pink);
+  margin:12px 0;
+}
+
+.tag {
+  font-size:10px;
+  letter-spacing:.16em;
+  color:#d8b5e8;
+  font-weight:850;
+}
+
+.gallery-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+
+.media-card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+}
+
+.media-card img,
+.media-card video {
+  width:100%;
+  display:block;
+  aspect-ratio:4/5;
+  object-fit:cover;
+  background:#08060c;
+}
+
+.media-card video { object-fit:contain; }
+
+.media-title {
+  padding:12px;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+
+.gallery-status {
+  color:var(--muted);
+  padding:15px 0;
+}
+
+.notice {
+  margin:15px 0 35px;
+  border:1px solid #5b4267;
+  background:#1a1222;
+  border-radius:16px;
+  padding:18px;
+  color:#d7c9df;
+  line-height:1.7;
+  font-size:13px;
+}
+
+footer {
+  border-top:1px solid var(--line);
+  padding:24px 0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+@media(max-width:760px) {
+  .hero { grid-template-columns:1fr;gap:25px; }
+  .portrait { height:440px; }
+  .grid,.gallery-grid { grid-template-columns:repeat(2,1fr); }
+}
+
+@media(max-width:460px) {
+  .grid,.gallery-grid { grid-template-columns:1fr; }
+}
 </style>
 </head>
-<body><div class="wrap">
-<header><a class="brand" href="#">NITYASHREE<span>.</span></a><nav><a href="#about">About</a><a href="#experiences">Experiences</a><a href="#membership">Membership</a><a href="#admin">Admin</a></nav></header>
+
+<body>
+<div class="wrap">
+
+<header>
+  <a class="brand" href="#">NITYASHREE<span>.</span></a>
+
+  <nav>
+    <a href="#about">About</a>
+    <a href="#experiences">Experiences</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#membership">Membership</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+</header>
+
 <main>
+
 <div class="hero" id="about">
-<div><div class="eyebrow">VIRTUAL CREATOR • DIGITAL WORLD</div>
-<h1>Meet <em>Nityashree.</em></h1>
-<p class="lead">A digital personality exploring fashion, fitness, travel and everyday inspiration. Step into a thoughtfully curated virtual creator experience.</p>
-<div class="actions"><a class="btn" href="#membership">Explore membership</a><a class="btn secondary" href="#experiences">Discover experiences</a></div>
+
+  <div>
+    <div class="eyebrow">VIRTUAL CREATOR • DIGITAL WORLD</div>
+
+    <h1>Meet <em>Nityashree.</em></h1>
+
+    <p class="lead">
+      A digital personality exploring fashion, fitness,
+      travel and everyday inspiration.
+      Step into a thoughtfully curated virtual creator experience.
+    </p>
+
+    <div class="actions">
+      <a class="btn" href="#membership">Explore Membership</a>
+      <a class="btn secondary" href="#gallery">View Gallery</a>
+    </div>
+  </div>
+
+  <div class="portrait-wrap">
+    <img class="portrait"
+         src="nityashree-hero.png"
+         alt="Nityashree virtual creator portrait">
+
+    <div class="portrait-label">
+      <strong>NITYASHREE VIP</strong><br>
+      Fashion · Fitness · Travel
+    </div>
+  </div>
+
 </div>
-<div class="portrait-wrap"><img class="portrait" src="nityashree-hero.png" alt="Nityashree virtual creator portrait"><div class="portrait-label"><strong>NITYASHREE VIP</strong><small>Fashion · Fitness · Travel</small></div></div>
+
+<section id="experiences">
+
+  <div class="eyebrow">DIGITAL EXPERIENCES</div>
+  <h2>Explore the Experience</h2>
+
+  <p class="sub">
+    Discover the latest digital content.
+  </p>
+
+  <div class="grid">
+
+    <article class="card">
+      <div class="tag">01 / CONTENT</div>
+      <h3>Photo Gallery</h3>
+      <p>Fashion, fitness and travel visuals.</p>
+    </article>
+
+    <article class="card">
+      <div class="tag">02 / CONTENT</div>
+      <h3>Video Gallery</h3>
+      <p>Short-form creator videos and updates.</p>
+    </article>
+
+    <article class="card">
+      <div class="tag">03 / INTERACTIVE</div>
+      <h3>AI Video Experience</h3>
+      <p>An interactive experience with a clearly identified AI avatar.</p>
+    </article>
+
+  </div>
+</section>
+
+<section id="gallery">
+
+  <div class="eyebrow">LATEST UPLOADS</div>
+  <h2>Nityashree's Gallery</h2>
+
+  <p class="sub">
+    Latest published photos and videos appear here automatically.
+  </p>
+
+  <h3>Photos</h3>
+  <div id="photoGallery" class="gallery-grid">
+    <p class="gallery-status">Loading photos...</p>
+  </div>
+
+  <h3 style="margin-top:35px">Videos</h3>
+  <div id="videoGallery" class="gallery-grid">
+    <p class="gallery-status">Loading videos...</p>
+  </div>
+
+</section>
+
+<section id="membership">
+
+  <div class="eyebrow">MEMBERSHIP</div>
+  <h2>Choose Your Access</h2>
+
+  <p class="sub">
+    These are planned offers. Secure checkout is not enabled yet.
+  </p>
+
+  <div class="grid">
+
+    <article class="card">
+      <div class="tag">MONTHLY ACCESS</div>
+      <h3>Monthly Membership</h3>
+      <div class="price">₹499</div>
+      <p>Planned access to members-only digital content.</p>
+    </article>
+
+    <article class="card">
+      <div class="tag">DIGITAL EXPERIENCE</div>
+      <h3>AI Video Experience</h3>
+      <div class="price">₹249</div>
+      <p>Planned AI-avatar video interaction.</p>
+    </article>
+
+    <article class="card">
+      <div class="tag">GROUP EXPERIENCE</div>
+      <h3>Group Digital Event</h3>
+      <div class="price">₹399</div>
+      <p>Planned group digital event with the AI character.</p>
+    </article>
+
+    <article class="card">
+      <div class="tag">VIRTUAL EXPERIENCE</div>
+      <h3>Virtual Date Roleplay</h3>
+      <div class="price">₹849</div>
+      <p>A virtual AI-powered roleplay experience only.</p>
+    </article>
+
+  </div>
+</section>
+
+<div class="notice">
+  <strong>AI disclosure:</strong>
+  Nityashree is a fictional, AI-generated virtual character.
+  This website offers digital content and simulated AI experiences only.
+  No real-person video call, physical date or in-person meeting is offered.
+  Paid features are not active until secure checkout and access controls
+  are implemented.
 </div>
-<section id="experiences"><div class="eyebrow">DIGITAL EXPERIENCES</div><h2>Explore the experience</h2><p class="sub">A preview of the digital services planned for this website.</p>
-<div class="grid">
-<article class="card"><div class="tag">01 / CONTENT</div><h3>Photo Gallery</h3><p>Curated fashion, fitness and travel visuals.</p></article>
-<article class="card"><div class="tag">02 / CONTENT</div><h3>Video Gallery</h3><p>Short-form digital creator videos and updates.</p></article>
-<article class="card"><div class="tag">03 / INTERACTIVE</div><h3>AI Video Experience</h3><p>An interactive experience with a clearly identified AI avatar.</p></article>
-</div></section>
-<section id="membership"><div class="eyebrow">MEMBERSHIP</div><h2>Choose your access</h2><p class="sub">These are planned offers. Secure checkout will be enabled after payment setup.</p>
-<div class="grid">
-<article class="card"><div class="tag">MONTHLY ACCESS</div><h3>Monthly Membership</h3><div class="price">₹499</div><p>Planned access to members-only digital content.</p></article>
-<article class="card"><div class="tag">ONE-TIME EXPERIENCE</div><h3>Video Call</h3><div class="price">₹249</div><p>Planned AI-avatar video interaction, not a call with a real person.</p></article>
-<article class="card"><div class="tag">ONE-TIME EXPERIENCE</div><h3>Group Event</h3><div class="price">₹399</div><p>Planned group digital event with the AI character.</p></article>
-<article class="card"><div class="tag">ONE-TIME EXPERIENCE</div><h3>Date Experience</h3><div class="price">₹849</div><p>A virtual, AI-powered roleplay experience.</p></article>
-</div></section>
-<section id="admin"><div class="eyebrow">CREATOR CONTROLS</div><h2>Admin photo upload</h2><p class="sub">Choose a photo to preview it here. Public publishing and permanent storage will be enabled after secure cloud storage is connected.</p>
-<div class="card"><label for="photoUpload" class="tag">SELECT A PHOTO</label><input id="photoUpload" type="file" accept="image/*" style="display:block;margin:14px 0;color:#fff;max-width:100%"><img id="uploadPreview" alt="Selected photo preview" style="display:none;width:min(100%,360px);max-height:460px;object-fit:contain;border-radius:14px;border:1px solid var(--line)"><p id="uploadStatus" aria-live="polite">Admin preview only — selected files are not yet published or stored online.</p></div></section>
-<div class="notice"><strong>AI disclosure:</strong> Nityashree is a fictional, AI-generated virtual character. This website offers digital content and simulated AI experiences only. No real-person video call, physical date or in-person meeting is offered. Paid features are not active until secure checkout and access controls are implemented.</div>
-</main><footer>© <span id="year"></span> NITYASHREE VIP · Digital creator experience</footer></div>
-<script>document.getElementById('year').textContent=new Date().getFullYear();
-const photoInput=document.getElementById('photoUpload');
-photoInput.addEventListener('change',()=>{const file=photoInput.files&&photoInput.files[0];if(!file)return;const preview=document.getElementById('uploadPreview');preview.src=URL.createObjectURL(file);preview.style.display='block';document.getElementById('uploadStatus').textContent='Preview only. Connect secure cloud storage to publish this photo for all visitors.';});</script>
-</body></html>
+
+</main>
+
+<footer>
+  © <span id="year"></span> NITYASHREE VIP · Digital creator experience
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+const SUPABASE_URL =
+  "https://nsofqvavqqjvwlxbtmkv.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_2UR8v-kAGrDoqAz33U9Wfw_cNPTj0Wl";
+
+const BUCKET = "Nityashree-media";
+
+const photoGallery = document.getElementById("photoGallery");
+const videoGallery = document.getElementById("videoGallery");
+
+function showMessage(container,message) {
+  container.replaceChildren();
+
+  const p = document.createElement("p");
+  p.className = "gallery-status";
+  p.textContent = message;
+
+  container.appendChild(p);
+}
+
+function addMedia(container,item,db) {
+
+  const result = db.storage
+    .from(BUCKET)
+    .getPublicUrl(item.file_path);
+
+  const url = result.data.publicUrl;
+
+  const card = document.createElement("article");
+  card.className = "media-card";
+
+  let media;
+
+  if(item.media_type === "video") {
+
+    media = document.createElement("video");
+    media.controls = true;
+    media.preload = "metadata";
+    media.playsInline = true;
+
+  } else {
+
+    media = document.createElement("img");
+    media.loading = "lazy";
+    media.alt = item.title || "Nityashree photo";
+
+  }
+
+  media.src = url;
+  card.appendChild(media);
+
+  if(item.title) {
+    const title = document.createElement("div");
+    title.className = "media-title";
+    title.textContent = item.title;
+    card.appendChild(title);
+  }
+
+  container.appendChild(card);
+}
+
+async function loadGallery() {
+
+  if(!window.supabase) {
+    showMessage(photoGallery,"Gallery service could not load.");
+    showMessage(videoGallery,"Gallery service could not load.");
+    return;
+  }
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const {data,error} = await db
+    .from("media_items")
+    .select("id,title,file_path,media_type,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error) {
+    console.error("Gallery error:",error);
+    showMessage(photoGallery,"Could not load photos. Please try again.");
+    showMessage(videoGallery,"Could not load videos. Please try again.");
+    return;
+  }
+
+  photoGallery.replaceChildren();
+  videoGallery.replaceChildren();
+
+  let photos = 0;
+  let videos = 0;
+
+  for(const item of (data || [])) {
+
+    if(!item.file_path) continue;
+
+    if(item.media_type === "video") {
+      addMedia(videoGallery,item,db);
+      videos++;
+    }
+
+    else if(item.media_type === "photo") {
+      addMedia(photoGallery,item,db);
+      photos++;
+    }
+  }
+
+  if(!photos) {
+    showMessage(photoGallery,"No photos uploaded yet.");
+  }
+
+  if(!videos) {
+    showMessage(videoGallery,"No videos uploaded yet.");
+  }
+}
+
+loadGallery();
+</script>
+
+</body>
+</html>
