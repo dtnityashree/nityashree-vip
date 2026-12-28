@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b18">
+<title>Nityashree VIP | Owner Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#100b18;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+
+main{max-width:1000px;margin:auto}
+
+h1{color:#ed8ad7;margin-bottom:5px}
+h2{font-size:20px}
+p{color:#c9b9d0}
+
+.card{
+ background:#21162b;
+ padding:22px;
+ border:1px solid #493050;
+ border-radius:16px;
+ margin:18px 0;
+}
+
+input{
+ width:100%;
+ padding:14px;
+ margin:8px 0;
+ border-radius:9px;
+ border:1px solid #62416b;
+ background:#160f20;
+ color:white;
+ outline:none;
+}
+
+input:focus{border-color:#ed8ad7}
+
+button{
+ padding:13px 18px;
+ border:0;
+ border-radius:9px;
+ background:#dc65bd;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+button:hover{opacity:.88}
+
+.secondary{background:#493050}
+.danger{background:#a93255}
+
+.full{width:100%;margin-top:8px}
+
+.hidden{display:none!important}
+
+.header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+
+.stat{
+ background:#30203a;
+ padding:18px;
+ border-radius:12px;
+}
+
+.stat strong{
+ display:block;
+ color:#ed8ad7;
+ font-size:25px;
+ margin-top:8px;
+}
+
+.item{
+ background:#30233b;
+ padding:15px;
+ margin:14px 0;
+ border-radius:12px;
+ overflow-wrap:anywhere;
+}
+
+.item img,.item video{
+ width:100%;
+ max-height:350px;
+ object-fit:contain;
+ background:#100b18;
+ border-radius:8px;
+ margin:10px 0;
+}
+
+.item button{margin-top:8px}
+
+#message,#loginStatus{
+ color:#ffd2f3;
+ overflow-wrap:anywhere;
+}
+
+.small{font-size:13px;color:#bba9c5}
+
+@media(max-width:500px){
+ body{padding:12px}
+ .card{padding:16px}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header class="header">
+ <div>
+  <h1>NITYASHREE VIP</h1>
+  <p>Owner Administration Dashboard</p>
+ </div>
+ <div id="ownerInfo" class="small"></div>
+</header>
+
+<!-- LOGIN -->
+<section class="card" id="login">
+ <h2>Owner Login</h2>
+
+ <input id="email" type="email"
+ placeholder="Owner email" autocomplete="username">
+
+ <input id="password" type="password"
+ placeholder="Password" autocomplete="current-password">
+
+ <button class="full" id="loginBtn">Login to Dashboard</button>
+
+ <p id="loginStatus"></p>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="hidden">
+
+ <div class="card">
+  <div class="header">
+   <h2>Dashboard Overview</h2>
+   <button class="secondary" id="logoutBtn">Logout</button>
+  </div>
+
+  <div class="stats">
+   <div class="stat">
+    Photos
+    <strong id="photoCount">0</strong>
+   </div>
+
+   <div class="stat">
+    Videos
+    <strong id="videoCount">0</strong>
+   </div>
+  </div>
+ </div>
+
+ <!-- UPLOAD -->
+ <div class="card">
+  <h2>Upload Photos & Videos</h2>
+
+  <input id="title" type="text"
+  placeholder="Enter media title" maxlength="120">
+
+  <input id="file" type="file"
+  accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+
+  <p class="small">
+   Supported: JPG, PNG, WEBP, GIF, MP4, WEBM and MOV.
+  </p>
+
+  <button class="full" id="uploadBtn">Upload Media</button>
+
+  <p id="message"></p>
+ </div>
+
+ <!-- MEDIA LIBRARY -->
+ <div class="card">
+  <div class="header">
+   <h2>Media Library</h2>
+   <button class="secondary" id="refreshBtn">Refresh</button>
+  </div>
+
+  <input id="search" type="search"
+  placeholder="Search media by title...">
+
+  <div id="mediaList">
+   <p class="small">Your media will appear here.</p>
+  </div>
+ </div>
+
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+// SUPABASE CONNECTION
+const SUPABASE_URL =
+"https://nsofqvavqqjvwlxbtmkv.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_2UR8v-kAGrDoqAz33U9Wfw_cNPTj0Wl";
+
+// IMPORTANT: Must exactly match your Storage bucket ID.
+const BUCKET = "Nityashree-media";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let mediaItems = [];
+let currentUser = null;
+
+// MESSAGE
+function message(text,isError=false){
+ $("message").textContent=text;
+ $("message").style.color=isError?"#ff9aab":"#ffd2f3";
+}
+
+// BUTTON LOADING
+function loading(button,active,text){
+ button.disabled=active;
+ button.textContent=active?text:button.dataset.original;
+}
+
+// OWNER VERIFICATION
+async function verifyOwner(user){
+
+ const result = await db
+ .from("profiles")
+ .select("role")
+ .eq("id",user.id)
+ .single();
+
+ if(result.error){
+  throw new Error("Could not verify owner role: "+result.error.message);
+ }
+
+ if(result.data.role !== "owner"){
+  throw new Error("Access denied. Owner account required.");
+ }
+
+ currentUser=user;
+ $("ownerInfo").textContent="Logged in: "+user.email;
+
+ $("login").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+
+ await loadMedia();
+}
+
+// LOGIN
+async function login(){
+
+ const button=$("loginBtn");
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ $("loginStatus").textContent="";
+
+ if(!email || !password){
+  $("loginStatus").textContent="Enter your email and password.";
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Checking login...";
+
+ try{
+
+  const result=await db.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(result.error) throw result.error;
+
+  await verifyOwner(result.data.user);
+
+ }catch(error){
+
+  await db.auth.signOut();
+
+  $("loginStatus").textContent=error.message;
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="Login to Dashboard";
+
+ }
+}
+
+// LOGOUT
+async function logout(){
+
+ await db.auth.signOut();
+
+ currentUser=null;
+ mediaItems=[];
+
+ $("dashboard").classList.add("hidden");
+ $("login").classList.remove("hidden");
+ $("ownerInfo").textContent="";
+ $("password").value="";
+ $("loginStatus").textContent="Logged out successfully.";
+
+}
+
+// UPLOAD
+async function upload(){
+
+ const button=$("uploadBtn");
+ const file=$("file").files[0];
+ const title=$("title").value.trim();
+
+ if(!currentUser){
+  message("Please login again.",true);
+  return;
+ }
+
+ if(!file || !title){
+  message("Choose a file and enter a title.",true);
+  return;
+ }
+
+ const allowedTypes=[
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime"
+ ];
+
+ if(!allowedTypes.includes(file.type)){
+  message("Unsupported file format.",true);
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Uploading...";
+ message("Uploading your media...");
+
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const path=crypto.randomUUID()+"-"+safeName;
+
+ try{
+
+  const uploadResult=await db.storage
+   .from(BUCKET)
+   .upload(path,file);
+
+  if(uploadResult.error) throw uploadResult.error;
+
+  const type=file.type.startsWith("image/")
+   ?"photo":"video";
+
+  const saveResult=await db
+   .from("media_items")
+   .insert({
+    title:title,
+    file_path:path,
+    media_type:type
+   });
+
+  if(saveResult.error){
+
+   await db.storage.from(BUCKET).remove([path]);
+
+   throw saveResult.error;
+  }
+
+  message("Upload successful!");
+
+  $("file").value="";
+  $("title").value="";
+
+  await loadMedia();
+
+ }catch(error){
+
+  message("Upload failed: "+error.message,true);
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="Upload Media";
+
+ }
+}
+
+// LOAD MEDIA
+async function loadMedia(){
+
+ const list=$("mediaList");
+
+ list.textContent="Loading media...";
+
+ const result=await db
+  .from("media_items")
+  .select("id,title,file_path,media_type,created_at")
+  .order("created_at",{ascending:false});
+
+ if(result.error){
+  list.textContent="Error: "+result.error.message;
+  return;
+ }
+
+ mediaItems=result.data || [];
+
+ updateCounts();
+ renderMedia();
+}
+
+// UPDATE COUNTS
+function updateCounts(){
+
+ $("photoCount").textContent=
+ mediaItems.filter(x=>x.media_type==="photo").length;
+
+ $("videoCount").textContent=
+ mediaItems.filter(x=>x.media_type==="video").length;
+
+}
+
+// RENDER MEDIA
+async function renderMedia(){
+
+ const list=$("mediaList");
+ const query=$("search").value.trim().toLowerCase();
+
+ list.replaceChildren();
+
+ const filtered=mediaItems.filter(item=>
+  item.title.toLowerCase().includes(query)
+ );
+
+ if(filtered.length===0){
+  list.textContent="No media found.";
+  return;
+ }
+
+ for(const item of filtered){
+
+  const div=document.createElement("div");
+  div.className="item";
+
+  const heading=document.createElement("h3");
+  heading.textContent=item.title;
+
+  const type=document.createElement("p");
+  type.className="small";
+  type.textContent=item.media_type.toUpperCase();
+
+  div.append(heading,type);
+
+  const urlResult=await db.storage
+   .from(BUCKET)
+   .createSignedUrl(item.file_path,3600);
+
+  if(!urlResult.error){
+
+   const media=document.createElement(
+    item.media_type==="photo"?"img":"video"
+   );
+
+   media.src=urlResult.data.signedUrl;
+
+   if(item.media_type==="photo"){
+    media.alt=item.title;
+    media.loading="lazy";
+   }else{
+    media.controls=true;
+    media.preload="metadata";
+   }
+
+   div.appendChild(media);
+
+  }else{
+
+   const error=document.createElement("p");
+   error.textContent="Preview unavailable: "+urlResult.error.message;
+   div.appendChild(error);
+
+  }
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Delete";
+
+  del.addEventListener("click",()=>deleteMedia(item,del));
+
+  div.appendChild(del);
+  list.appendChild(div);
+
+ }
+
+}
+
+// DELETE MEDIA
+async function deleteMedia(item,button){
+
+ if(!confirm("Are you sure you want to delete this media?")){
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Deleting...";
+
+ try{
+
+  const removed=await db.storage
+   .from(BUCKET)
+   .remove([item.file_path]);
+
+  if(removed.error) throw removed.error;
+
+  const deleted=await db
+   .from("media_items")
+   .delete()
+   .eq("id",item.id);
+
+  if(deleted.error){
+   throw new Error(
+    "File removed, but database record could not be deleted: "+
+    deleted.error.message
+   );
+  }
+
+  await loadMedia();
+
+ }catch(error){
+
+  alert(error.message);
+  button.disabled=false;
+  button.textContent="Delete";
+
+ }
+
+}
+
+// EVENTS
+$("loginBtn").addEventListener("click",login);
+$("logoutBtn").addEventListener("click",logout);
+$("uploadBtn").addEventListener("click",upload);
+$("refreshBtn").addEventListener("click",loadMedia);
+$("search").addEventListener("input",renderMedia);
+
+// RESTORE EXISTING SESSION
+async function initialize(){
+
+ try{
+
+  const result=await db.auth.getSession();
+
+  if(result.error) throw result.error;
+
+  const session=result.data.session;
+
+  if(session){
+
+   try{
+    await verifyOwner(session.user);
+   }catch(error){
+    await db.auth.signOut();
+    $("loginStatus").textContent=error.message;
+   }
+
+  }
+
+ }catch(error){
+
+  $("loginStatus").textContent=
+   "Session error: "+error.message;
+
+ }
+
+}
+
+initialize();
+
+</script>
+</body>
+</html>
