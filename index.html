@@ -502,26 +502,14 @@ async function loadGallery() {
 
     if(!item.file_path) continue;
 
-    if(item.media_type === "video") {
-      addMedia(videoGallery,item,db);
+    if(item.media_type ia(videoGallery,item,db);
       videos++;
     }
 
     else if(item.media_type === "photo") {
       addMedia(photoGallery,item,db);
       photos++;
-    }
-  }
-
-  if(!photos) {
-    showMessage(photoGallery,"No photos uploaded yet.");
-  }
-
-  if(!videos) {
-    showMessage(videoGallery,"No videos uploaded yet.");
-  }
-}
-
+    
 loadGallery();
 </script>
 
