@@ -89,16 +89,6 @@ h2 {font-size:32px;margin:10px 0}
   background:#1a1222;border-radius:16px;padding:18px;
   color:#d7c9df;line-height:1.7;font-size:13px;
 }
-input {
-  display:block;width:100%;padding:14px;margin:10px 0;
-  border:1px solid var(--line);border-radius:10px;
-  background:#0d0913;color:white;font-size:15px;
-}
-input:focus {outline:1px solid var(--pink)}
-button:disabled {opacity:.5;cursor:not-allowed}
-.member-message {color:var(--muted);font-size:14px;line-height:1.6}
-#memberDashboard {display:none}
-#premiumLocked {color:#f08acb}
 footer {
   border-top:1px solid var(--line);padding:24px 0;
   color:var(--muted);font-size:13px;
@@ -124,7 +114,6 @@ footer {
     <a href="#experiences">Experiences</a>
     <a href="#gallery">Gallery</a>
     <a href="#membership">Membership</a>
-    <a href="#member-login">Member Login</a>
     <a href="admin.html">Admin</a>
   </nav>
 </header>
@@ -199,7 +188,7 @@ footer {
 <section id="membership">
   <div class="eyebrow">MEMBERSHIP</div>
   <h2>Choose Your Access</h2>
-  <p class="sub">Membership offers are planned. Payment integration is pending.</p>
+  <p class="sub">Membership offers are planned. Secure payment integration is pending.</p>
 
   <div class="grid">
     <article class="card">
@@ -208,62 +197,27 @@ footer {
       <div class="price">₹499</div>
       <p>Planned access to members-only digital content.</p>
     </article>
+
     <article class="card">
       <div class="tag">DIGITAL EXPERIENCE</div>
       <h3>AI Video Experience</h3>
       <div class="price">₹249</div>
       <p>Planned AI-avatar video experience.</p>
     </article>
+
     <article class="card">
       <div class="tag">GROUP EXPERIENCE</div>
       <h3>Group Digital Event</h3>
       <div class="price">₹399</div>
       <p>Planned group digital entertainment event.</p>
     </article>
+
     <article class="card">
       <div class="tag">VIRTUAL EXPERIENCE</div>
       <h3>Virtual Date Roleplay</h3>
       <div class="price">₹849</div>
       <p>A simulated AI-powered roleplay experience only.</p>
     </article>
-  </div>
-</section>
-
-<section id="member-login">
-  <div class="eyebrow">MEMBER AREA</div>
-  <h2>Member Login / Register</h2>
-  <p class="sub">Create an account or log in to your Nityashree VIP account.</p>
-
-  <div class="card">
-    <div id="memberAuth">
-      <input id="memberEmail" type="email"
-             placeholder="Your email address"
-             autocomplete="email">
-
-      <input id="memberPassword" type="password"
-             placeholder="Password (minimum 6 characters)"
-             autocomplete="new-password">
-
-      <div class="actions">
-        <button class="btn" id="registerButton" type="button"
-                onclick="memberRegister()">Create Account</button>
-        <button class="btn secondary" id="loginButton" type="button"
-                onclick="memberLogin()">Login</button>
-      </div>
-    </div>
-
-    <div id="memberDashboard">
-      <h3>Welcome to your member account!</h3>
-      <p id="loggedInEmail" class="sub"></p>
-      <p id="membershipStatus" class="member-message"></p>
-      <p id="premiumLocked">
-        Premium gallery access is locked until membership is verified.
-      </p>
-      <button class="btn secondary" type="button"
-              onclick="memberLogout()">Logout</button>
-    </div>
-
-    <p id="memberMessage" class="member-message" aria-live="polite"></p>
   </div>
 </section>
 
@@ -297,7 +251,6 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const photoGallery = document.getElementById("photoGallery");
 const videoGallery = document.getElementById("videoGallery");
-const memberMessage = document.getElementById("memberMessage");
 
 function showMessage(container, message) {
   container.replaceChildren();
@@ -381,141 +334,7 @@ async function loadGallery() {
   if (!videos) showMessage(videoGallery, "No videos uploaded yet.");
 }
 
-/* MEMBER REGISTRATION */
-
-async function memberRegister() {
-  const email = document.getElementById("memberEmail").value.trim();
-  const password = document.getElementById("memberPassword").value;
-
-  if (!email || !password) {
-    memberMessage.textContent = "Please enter your email and password.";
-    return;
-  }
-
-  if (password.length < 6) {
-    memberMessage.textContent = "Password must contain at least 6 characters.";
-    return;
-  }
-
-  memberMessage.textContent = "Creating your account...";
-
-  const { data, error } = await db.auth.signUp({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    memberMessage.textContent = error.message;
-    return;
-  }
-
-  if (data.session) {
-    memberMessage.textContent = "Account created successfully!";
-    await updateMemberDashboard(data.session.user);
-  } else {
-    memberMessage.textContent =
-      "Registration submitted. Please check your email to confirm your account, then log in.";
-  }
-}
-
-/* MEMBER LOGIN */
-
-async function memberLogin() {
-  const email = document.getElementById("memberEmail").value.trim();
-  const password = document.getElementById("memberPassword").value;
-
-  if (!email || !password) {
-    memberMessage.textContent = "Please enter your email and password.";
-    return;
-  }
-
-  memberMessage.textContent = "Logging in...";
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    memberMessage.textContent = error.message;
-    return;
-  }
-
-  memberMessage.textContent = "Login successful!";
-  await updateMemberDashboard(data.user);
-}
-
-/* CHECK MEMBERSHIP STATUS */
-
-async function updateMemberDashboard(user) {
-  document.getElementById("memberAuth").style.display = "none";
-  document.getElementById("memberDashboard").style.display = "block";
-  document.getElementById("loggedInEmail").textContent = user.email;
-
-  const statusText = document.getElementById("membershipStatus");
-  const lockedText = document.getElementById("premiumLocked");
-
-  statusText.textContent = "Checking membership status...";
-  lockedText.style.display = "block";
-
-  const { data, error } = await db
-    .from("member_access")
-    .select("status,expires_at")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Membership check:", error);
-    statusText.textContent =
-      "Your account is active. Membership status could not be checked.";
-    return;
-  }
-
-  if (
-    data &&
-    data.status === "active" &&
-    data.expires_at &&
-    new Date(data.expires_at).getTime() > Date.now()
-  ) {
-    statusText.textContent =
-      "Your membership is active. Premium gallery setup is still pending.";
-    lockedText.textContent =
-      "Premium content will appear here after the private gallery is connected.";
-  } else {
-    statusText.textContent = "Membership status: Not active.";
-    lockedText.textContent =
-      "Premium gallery access is locked until membership is verified.";
-  }
-}
-
-/* MEMBER LOGOUT */
-
-async function memberLogout() {
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    memberMessage.textContent = error.message;
-    return;
-  }
-
-  document.getElementById("memberDashboard").style.display = "none";
-  document.getElementById("memberAuth").style.display = "block";
-  document.getElementById("memberPassword").value = "";
-  memberMessage.textContent = "You have logged out.";
-}
-
-/* RESTORE EXISTING LOGIN SESSION */
-
-async function restoreMemberSession() {
-  const { data } = await db.auth.getSession();
-
-  if (data.session) {
-    await updateMemberDashboard(data.session.user);
-  }
-}
-
 loadGallery();
-restoreMemberSession();
 </script>
 
 </body>
