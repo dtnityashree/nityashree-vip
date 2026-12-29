@@ -131,7 +131,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
   <p class="small">Supported: JPG, PNG, WEBP, GIF, MP4, WEBM and MOV.</p>
   <div class="preview-note">
-   Premium uploads automatically create a clear, resized public preview. The original premium file remains in the private premium bucket. Video previews are static thumbnails. A lock is displayed on the customer website.
+   Premium uploads automatically create a full, clear preview image. The preview remains locked on the customer website. The original premium file stays in the private premium bucket. Video previews are static thumbnails.
   </div>
   <button class="full" id="uploadBtn">Upload Media</button>
   <p id="message"></p>
@@ -497,97 +497,100 @@ async function deleteQR(service,saved,button){
  }
 }
 
-/* CLEAR PREMIUM PREVIEW GENERATOR */
+/* FULL-FRAME PREMIUM PREVIEW GENERATOR */
 
-async function createPreview(file,isPhoto){
- const canvas=document.createElement("canvas");
- const maxSize=640;
- canvas.width=maxSize;
- canvas.height=maxSize;
+function createPreview(file,isPhoto){
+ return new Promise((resolve,reject)=>{
+  const objectURL=URL.createObjectURL(file);
+  const canvas=document.createElement("canvas");
+  canvas.width=800;
+  canvas.height=800;
 
- const ctx=canvas.getContext("2d");
- ctx.fillStyle="#120d19";
- ctx.fillRect(0,0,maxSize,maxSize);
+  const ctx=canvas.getContext("2d");
 
- function drawFull(source,width,height){
-  if(!width||!height)throw new Error("Invalid media dimensions.");
+  function cleanup(){
+   URL.revokeObjectURL(objectURL);
+  }
 
-  const scale=Math.min(maxSize/width,maxSize/height);
-  const w=width*scale;
-  const h=height*scale;
-  const x=(maxSize-w)/2;
-  const y=(maxSize-h)/2;
+  function draw(source,width,height){
+   try{
+    if(!width||!height)throw new Error("Invalid media dimensions.");
 
-  ctx.drawImage(source,x,y,w,h);
- }
+    ctx.fillStyle="#100b18";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
 
- function makeBlob(){
-  return new Promise((resolve,reject)=>{
-   canvas.toBlob(blob=>{
-    if(blob)resolve(blob);
-    else reject(new Error("Preview image could not be generated."));
-   },"image/jpeg",0.65);
-  });
- }
+    const scale=Math.min(
+     canvas.width/width,
+     canvas.height/height
+    );
 
- if(isPhoto){
-  const url=URL.createObjectURL(file);
+    const drawWidth=width*scale;
+    const drawHeight=height*scale;
+    const x=(canvas.width-drawWidth)/2;
+    const y=(canvas.height-drawHeight)/2;
 
-  try{
+    ctx.filter="none";
+    ctx.drawImage(source,x,y,drawWidth,drawHeight);
+
+    canvas.toBlob(blob=>{
+     cleanup();
+     if(!blob){
+      reject(new Error("Preview image could not be generated."));
+      return;
+     }
+     resolve(blob);
+    },"image/jpeg",0.88);
+
+   }catch(error){
+    cleanup();
+    reject(error);
+   }
+  }
+
+  if(isPhoto){
    const img=new Image();
 
-   await new Promise((resolve,reject)=>{
-    img.onload=resolve;
-    img.onerror=()=>reject(new Error("Could not read selected photo."));
-    img.src=url;
-   });
+   img.onload=()=>draw(img,img.naturalWidth,img.naturalHeight);
 
-   drawFull(img,img.naturalWidth,img.naturalHeight);
-   return await makeBlob();
+   img.onerror=()=>{
+    cleanup();
+    reject(new Error("Could not read the selected image."));
+   };
 
-  }finally{
-   URL.revokeObjectURL(url);
-  }
- }
+   img.src=objectURL;
 
- const url=URL.createObjectURL(file);
- const video=document.createElement("video");
+  }else{
+   const video=document.createElement("video");
+   video.muted=true;
+   video.playsInline=true;
+   video.preload="auto";
 
- try{
-  video.muted=true;
-  video.playsInline=true;
-  video.preload="auto";
+   video.onerror=()=>{
+    cleanup();
+    reject(new Error("Could not read this video. Try MP4 or WEBM."));
+   };
 
-  await new Promise((resolve,reject)=>{
-   video.onloadedmetadata=resolve;
-   video.onerror=()=>reject(new Error("Could not read video. Try MP4."));
-   video.src=url;
+   video.onloadedmetadata=()=>{
+    if(!Number.isFinite(video.duration)||video.duration<=0){
+     video.currentTime=0;
+    }else{
+     video.currentTime=Math.min(1,video.duration*0.25);
+    }
+   };
+
+   video.onseeked=()=>{
+    if(!video.videoWidth||!video.videoHeight){
+     cleanup();
+     reject(new Error("Video thumbnail could not be captured."));
+     return;
+    }
+    draw(video,video.videoWidth,video.videoHeight);
+   };
+
+   video.src=objectURL;
    video.load();
-  });
-
-  const duration=Number.isFinite(video.duration)?video.duration:0;
-  const seekTime=duration>0?Math.min(1,duration/4):0;
-
-  await new Promise((resolve,reject)=>{
-   if(seekTime===0&&video.readyState>=2){
-    resolve();
-    return;
-   }
-
-   video.onseeked=resolve;
-   video.onerror=()=>reject(new Error("Could not capture video thumbnail."));
-   video.currentTime=seekTime;
-  });
-
-  drawFull(video,video.videoWidth,video.videoHeight);
-  return await makeBlob();
-
- }finally{
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-  URL.revokeObjectURL(url);
- }
+  }
+ });
 }
 
 /* MEDIA UPLOAD */
@@ -605,12 +608,9 @@ async function upload(){
   "image/jpeg","image/png","image/webp","image/gif",
   "video/mp4","video/webm","video/quicktime"
  ];
-
- if(!allowed.includes(file.type))
-  return showMessage("Unsupported file format.",true);
+ if(!allowed.includes(file.type))return showMessage("Unsupported file format.",true);
 
  const isPhoto=file.type.startsWith("image/");
-
  if(isPhoto!==selected.endsWith("_photo"))
   return showMessage("File type does not match selected category.",true);
 
@@ -628,21 +628,19 @@ async function upload(){
 
  try{
   if(level==="premium"){
-   button.textContent="Creating Clear Preview...";
-   showMessage("Creating full, clear preview. Please wait...");
+   button.textContent="Creating Preview...";
+   showMessage("Creating full clear preview. Please wait...");
 
    const previewBlob=await createPreview(file,isPhoto);
    previewPath="premium-previews/"+crypto.randomUUID()+".jpg";
 
    button.textContent="Uploading Preview...";
-
    const previewResult=await db.storage.from(FREE_BUCKET).upload(
     previewPath,previewBlob,{
      contentType:"image/jpeg",
      upsert:false
     }
    );
-
    if(previewResult.error)throw previewResult.error;
    previewUploaded=true;
   }
@@ -654,7 +652,6 @@ async function upload(){
    contentType:file.type,
    upsert:false
   });
-
   if(original.error)throw original.error;
   originalUploaded=true;
 
@@ -682,13 +679,10 @@ async function upload(){
   if(originalUploaded){
    await db.storage.from(bucket).remove([path]);
   }
-
   if(previewUploaded&&previewPath){
    await db.storage.from(FREE_BUCKET).remove([previewPath]);
   }
-
   showMessage("Upload failed: "+error.message,true);
-
  }finally{
   button.disabled=false;
   button.textContent="Upload Media";
@@ -710,7 +704,6 @@ async function loadMedia(){
   mediaItems=result.data||[];
   updateCounts();
   renderMedia();
-
  }catch(error){
   list.textContent="Database error: "+error.message;
  }
@@ -767,7 +760,6 @@ async function loadPreview(item,container){
  try{
   const result=await db.storage.from(getBucket(item.access_level))
    .createSignedUrl(item.file_path,3600);
-
   if(result.error)throw result.error;
 
   const media=document.createElement(item.media_type==="photo"?"img":"video");
@@ -787,11 +779,10 @@ async function loadPreview(item,container){
    const note=document.createElement("p");
    note.className="small";
    note.textContent=item.preview_path?
-    "Clear customer preview is available.":
+    "Full clear customer preview is available; customer page should keep it locked.":
     "No customer preview uploaded.";
    container.appendChild(note);
   }
-
  }catch(error){
   container.textContent="Preview error: "+error.message;
  }
@@ -817,7 +808,6 @@ async function deleteMedia(item,button){
   if(deleted.error)throw deleted.error;
 
   await loadMedia();
-
  }catch(error){
   alert("Delete failed: "+error.message);
   button.disabled=false;
@@ -843,9 +833,7 @@ async function loadPayments(){
 
   $("pendingCount").textContent=paymentItems.filter(x=>x.status==="pending").length;
   $("approvedCount").textContent=paymentItems.filter(x=>x.status==="approved").length;
-
   renderPayments();
-
  }catch(error){
   list.textContent="Could not load requests.";
   showPaymentMessage("Payment error: "+error.message,true);
@@ -856,11 +844,9 @@ function addText(parent,label,value){
  const p=document.createElement("p");
  const strong=document.createElement("strong");
  strong.textContent=label+": ";
-
  p.append(strong,document.createTextNode(
   value===null||value===undefined||value===""?"Not provided":String(value)
  ));
-
  parent.appendChild(p);
 }
 
@@ -869,7 +855,6 @@ async function showPaymentScreenshot(path,container){
   container.textContent="No screenshot path found.";
   return;
  }
-
  try{
   const result=await db.storage.from(PAYMENT_BUCKET).createSignedUrl(path,300);
   if(result.error)throw result.error;
@@ -879,7 +864,6 @@ async function showPaymentScreenshot(path,container){
   img.alt="Customer payment screenshot";
   img.src=result.data.signedUrl;
   container.replaceChildren(img);
-
  }catch(error){
   container.textContent="Screenshot unavailable: "+error.message;
  }
@@ -919,7 +903,6 @@ function renderPayments(){
   screenshot.className="small";
   screenshot.textContent="Loading private screenshot...";
   div.appendChild(screenshot);
-
   showPaymentScreenshot(item.screenshot_path,screenshot);
 
   if(item.status==="pending"){
@@ -939,7 +922,6 @@ function renderPayments(){
 
    actions.append(approve,reject);
    div.appendChild(actions);
-
   }else{
    addText(div,"Reviewed",item.reviewed_at?
     new Date(item.reviewed_at).toLocaleString():"Not recorded");
@@ -956,7 +938,6 @@ async function reviewPayment(item,newStatus,approve,reject){
  }
 
  const action=newStatus==="approved"?"approve":"reject";
-
  if(!confirm("Are you sure you want to "+action+" this payment? Verify actual payment first."))return;
 
  approve.disabled=true;
