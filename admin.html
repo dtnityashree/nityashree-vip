@@ -17,10 +17,11 @@ p{color:#c9b9d0}
 .card{background:#21162b;padding:20px;border:1px solid #493050;border-radius:15px;margin:18px 0}
 input,select{width:100%;padding:14px;margin:8px 0;background:#160f20;color:white;border:1px solid #62416b;border-radius:9px}
 button{padding:13px 18px;border:0;border-radius:9px;background:#dc65bd;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .full{width:100%;margin-top:8px}
 .secondary{background:#493050}
 .danger{background:#a93255}
+.success{background:#21875b}
 .hidden{display:none!important}
 .header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -30,8 +31,13 @@ button:disabled{opacity:.5}
 .item img,.item video{width:100%;max-height:350px;object-fit:contain;background:#100b18;border-radius:8px;margin:10px 0}
 .tag{display:inline-block;background:#493050;padding:6px 10px;border-radius:20px;font-size:12px;margin:4px}
 .small{font-size:13px;color:#bba9c5}
-#message,#loginStatus{overflow-wrap:anywhere;color:#ffd2f3}
-.error{color:#ff9aab}
+.error{color:#ff9aab!important}
+.payment-image{width:100%;max-height:350px;object-fit:contain;background:#100b18;border-radius:10px;margin:12px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1;min-width:110px}
+.status-pending{background:#8a641e}
+.status-approved{background:#21875b}
+.status-rejected{background:#a93255}
 @media(max-width:500px){body{padding:10px}.card{padding:15px}}
 </style>
 </head>
@@ -69,6 +75,35 @@ button:disabled{opacity:.5}
  </div>
 
  <div class="card">
+  <div class="header">
+   <h2>Payment Requests</h2>
+   <button class="secondary" id="paymentRefreshBtn">Refresh</button>
+  </div>
+
+  <p class="small">
+   Check your actual bank or UPI account before approving a payment.
+  </p>
+
+  <div class="stats">
+   <div class="stat">Pending<strong id="pendingCount">0</strong></div>
+   <div class="stat">Approved<strong id="approvedCount">0</strong></div>
+  </div>
+
+  <label class="small">Filter payment requests</label>
+  <select id="paymentFilter">
+   <option value="pending">Pending</option>
+   <option value="approved">Approved</option>
+   <option value="rejected">Rejected</option>
+   <option value="all">All Requests</option>
+  </select>
+
+  <p id="paymentMessage"></p>
+  <div id="paymentList">
+   <p class="small">No payment requests loaded.</p>
+  </div>
+ </div>
+
+ <div class="card">
   <h2>Upload Photos & Videos</h2>
 
   <input id="title" type="text" maxlength="120"
@@ -85,7 +120,7 @@ button:disabled{opacity:.5}
   <input id="file" type="file"
   accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
 
-  <p class="small">Supported: JPG, PNG, WEBP, GIF, MP4, WEBM and MOV. Maximum upload size depends on Storage limits.</p>
+  <p class="small">Supported: JPG, PNG, WEBP, GIF, MP4, WEBM and MOV.</p>
 
   <button class="full" id="uploadBtn">Upload Media</button>
   <p id="message"></p>
@@ -117,6 +152,7 @@ const SUPABASE_KEY =
 
 const FREE_BUCKET = "Nityashree-media";
 const PREMIUM_BUCKET = "Nityashree-premium";
+const PAYMENT_BUCKET = "payment-screenshots";
 
 const db = window.supabase.createClient(
  SUPABASE_URL,
@@ -126,6 +162,7 @@ const db = window.supabase.createClient(
 const $ = id => document.getElementById(id);
 
 let mediaItems = [];
+let paymentItems = [];
 let currentUser = null;
 
 function getBucket(level){
@@ -137,6 +174,11 @@ function getBucket(level){
 function showMessage(text,error=false){
  $("message").textContent=text;
  $("message").className=error?"error":"";
+}
+
+function showPaymentMessage(text,error=false){
+ $("paymentMessage").textContent=text;
+ $("paymentMessage").className=error?"error":"";
 }
 
 async function verifyOwner(user){
@@ -159,13 +201,12 @@ async function verifyOwner(user){
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
 
- await loadMedia();
+ await Promise.all([loadMedia(),loadPayments()]);
 }
 
 async function login(){
 
  const button=$("loginBtn");
-
  const email=$("email").value.trim();
  const password=$("password").value;
 
@@ -178,7 +219,6 @@ async function login(){
  button.textContent="Checking...";
 
  try{
-
   const result=await db.auth.signInWithPassword({
    email,password
   });
@@ -188,12 +228,9 @@ async function login(){
   await verifyOwner(result.data.user);
 
  }catch(error){
-
   await db.auth.signOut();
   $("loginStatus").textContent=error.message;
-
  }finally{
-
   button.disabled=false;
   button.textContent="Login to Dashboard";
  }
@@ -205,6 +242,7 @@ async function logout(){
 
  currentUser=null;
  mediaItems=[];
+ paymentItems=[];
 
  $("dashboard").classList.add("hidden");
  $("login").classList.remove("hidden");
@@ -264,7 +302,6 @@ async function upload(){
  let uploaded=false;
 
  try{
-
   const storageResult=await db.storage
    .from(bucket)
    .upload(path,file);
@@ -293,15 +330,11 @@ async function upload(){
   await loadMedia();
 
  }catch(error){
-
   if(uploaded){
    await db.storage.from(bucket).remove([path]);
   }
-
   showMessage("Upload failed: "+error.message,true);
-
  }finally{
-
   button.disabled=false;
   button.textContent="Upload Media";
  }
@@ -313,7 +346,6 @@ async function loadMedia(){
  list.textContent="Loading media...";
 
  try{
-
   const result=await db
    .from("media_items")
    .select("id,title,file_path,media_type,created_at,access_level,category")
@@ -322,12 +354,10 @@ async function loadMedia(){
   if(result.error) throw result.error;
 
   mediaItems=result.data || [];
-
   updateCounts();
   renderMedia();
 
  }catch(error){
-
   list.textContent="Database error: "+error.message;
  }
 }
@@ -383,8 +413,6 @@ function renderMedia(){
   del.addEventListener("click",()=>deleteMedia(item,del));
 
   div.append(heading,access,category,preview,del);
-
-  // Display the record before requesting its preview.
   list.appendChild(div);
 
   loadPreview(item,preview);
@@ -394,7 +422,6 @@ function renderMedia(){
 async function loadPreview(item,container){
 
  try{
-
   const bucket=getBucket(item.access_level);
 
   const result=await db.storage
@@ -418,15 +445,212 @@ async function loadPreview(item,container){
   }
 
   media.onerror=()=>{
-   container.textContent="Preview failed to load. Check file access and format.";
+   container.textContent="Preview failed to load.";
   };
 
   container.replaceChildren(media);
 
  }catch(error){
-
   container.textContent="Preview error: "+error.message;
   container.classList.add("error");
+ }
+}
+
+/* PAYMENT REQUESTS */
+
+async function loadPayments(){
+
+ if(!currentUser) return;
+
+ const list=$("paymentList");
+ list.textContent="Loading payment requests...";
+ showPaymentMessage("");
+
+ try{
+  const result=await db
+   .from("payment_requests")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+  if(result.error) throw result.error;
+
+  paymentItems=result.data || [];
+
+  $("pendingCount").textContent=
+   paymentItems.filter(x=>x.status==="pending").length;
+
+  $("approvedCount").textContent=
+   paymentItems.filter(x=>x.status==="approved").length;
+
+  renderPayments();
+
+ }catch(error){
+  list.textContent="Could not load requests.";
+  showPaymentMessage("Payment error: "+error.message,true);
+ }
+}
+
+function addText(parent,label,value){
+
+ const p=document.createElement("p");
+ const strong=document.createElement("strong");
+ strong.textContent=label+": ";
+ p.append(strong,document.createTextNode(
+  value===null || value===undefined || value===""
+   ?"Not provided":String(value)
+ ));
+ parent.appendChild(p);
+}
+
+async function showPaymentScreenshot(path,container){
+
+ try{
+  const result=await db.storage
+   .from(PAYMENT_BUCKET)
+   .createSignedUrl(path,300);
+
+  if(result.error) throw result.error;
+
+  const img=document.createElement("img");
+  img.className="payment-image";
+  img.alt="Customer payment screenshot";
+  img.src=result.data.signedUrl;
+
+  img.onerror=()=>{
+   container.textContent="Screenshot could not be displayed.";
+  };
+
+  container.replaceChildren(img);
+
+ }catch(error){
+  container.textContent="Screenshot unavailable: "+error.message;
+ }
+}
+
+function renderPayments(){
+
+ const list=$("paymentList");
+ list.replaceChildren();
+
+ const filter=$("paymentFilter").value;
+
+ const filtered=paymentItems.filter(item=>
+  filter==="all" || item.status===filter
+ );
+
+ if(filtered.length===0){
+  list.textContent="No "+filter+" payment requests found.";
+  return;
+ }
+
+ for(const item of filtered){
+
+  const div=document.createElement("div");
+  div.className="item";
+
+  const heading=document.createElement("h3");
+  heading.textContent=item.service_name || "Payment Request";
+
+  const status=document.createElement("span");
+  status.className="tag status-"+item.status;
+  status.textContent=(item.status||"pending").toUpperCase();
+
+  div.append(heading,status);
+
+  addText(div,"Amount","₹"+item.amount);
+  addText(div,"Customer",item.customer_name);
+  addText(div,"Email",item.customer_email);
+  addText(div,"UPI Transaction ID",item.upi_transaction_id);
+  addText(div,"Submitted",new Date(item.created_at).toLocaleString());
+
+  const screenshot=document.createElement("div");
+  screenshot.className="small";
+  screenshot.textContent="Loading private screenshot...";
+  div.appendChild(screenshot);
+
+  showPaymentScreenshot(item.screenshot_path,screenshot);
+
+  if(item.status==="pending"){
+
+   const actions=document.createElement("div");
+   actions.className="actions";
+
+   const approve=document.createElement("button");
+   approve.className="success";
+   approve.textContent="Approve";
+
+   const reject=document.createElement("button");
+   reject.className="danger";
+   reject.textContent="Reject";
+
+   approve.addEventListener("click",()=>{
+    reviewPayment(item,"approved",approve,reject);
+   });
+
+   reject.addEventListener("click",()=>{
+    reviewPayment(item,"rejected",approve,reject);
+   });
+
+   actions.append(approve,reject);
+   div.appendChild(actions);
+
+  }else{
+
+   addText(div,"Reviewed",item.reviewed_at
+    ?new Date(item.reviewed_at).toLocaleString()
+    :"Not recorded");
+  }
+
+  list.appendChild(div);
+ }
+}
+
+async function reviewPayment(item,newStatus,approve,reject){
+
+ if(!currentUser){
+  showPaymentMessage("Please login again.",true);
+  return;
+ }
+
+ const action=newStatus==="approved"?"approve":"reject";
+
+ if(!confirm("Are you sure you want to "+action+" this request? Verify actual payment first.")){
+  return;
+ }
+
+ approve.disabled=true;
+ reject.disabled=true;
+
+ try{
+
+  const result=await db
+   .from("payment_requests")
+   .update({
+    status:newStatus,
+    reviewed_at:new Date().toISOString()
+   })
+   .eq("id",item.id)
+   .eq("status","pending")
+   .select("id,status")
+   .single();
+
+  if(result.error) throw result.error;
+
+  if(!result.data){
+   throw new Error("Request was not updated.");
+  }
+
+  showPaymentMessage(
+   "Request marked "+newStatus+". Refreshing..."
+  );
+
+  await loadPayments();
+
+ }catch(error){
+
+  showPaymentMessage("Review failed: "+error.message,true);
+  approve.disabled=false;
+  reject.disabled=false;
  }
 }
 
@@ -469,11 +693,12 @@ $("logoutBtn").addEventListener("click",logout);
 $("uploadBtn").addEventListener("click",upload);
 $("refreshBtn").addEventListener("click",loadMedia);
 $("search").addEventListener("input",renderMedia);
+$("paymentRefreshBtn").addEventListener("click",loadPayments);
+$("paymentFilter").addEventListener("change",renderPayments);
 
 async function initialize(){
 
  try{
-
   const result=await db.auth.getSession();
 
   if(result.error) throw result.error;
@@ -483,7 +708,6 @@ async function initialize(){
   }
 
  }catch(error){
-
   $("loginStatus").textContent="Session error: "+error.message;
  }
 }
