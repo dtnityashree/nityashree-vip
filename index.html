@@ -57,34 +57,85 @@ section{padding:45px 6%}
 }
 .gallery-card p{padding:0 5px;color:#eee}
 
-/* PREMIUM PREVIEW */
+/* FULLY VISIBLE LOCKED PREMIUM PREVIEWS */
 .premium-preview{
- position:relative;height:220px;overflow:hidden;
- border-radius:9px;background:#120d19;isolation:isolate;
+ position:relative;
+ width:100%;
+ height:260px;
+ overflow:hidden;
+ border-radius:9px;
+ background:#100b18;
+ isolation:isolate;
+ border:1px solid #493050;
 }
-.premium-blur{
- position:absolute;inset:-12px;
- width:calc(100% + 24px);height:calc(100% + 24px);
- object-fit:cover;filter:blur(11px) brightness(.55);
- transform:scale(1.08);
+
+.premium-preview img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ object-position:center;
+ filter:none;
+ transform:none;
+ border-radius:0;
+ background:#100b18;
 }
+
 .premium-overlay{
- position:absolute;inset:0;display:flex;
- flex-direction:column;align-items:center;
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
  justify-content:center;
- background:linear-gradient(transparent,#09070f99);
- text-align:center;pointer-events:none;
+ background:linear-gradient(transparent,#09070f88);
+ text-align:center;
+ pointer-events:none;
 }
-.premium-overlay .lock-icon{font-size:34px}
+
+.premium-overlay .lock-icon{
+ font-size:36px;
+ filter:drop-shadow(0 2px 5px #000);
+}
+
 .premium-overlay strong{
- color:#fff;font-size:13px;letter-spacing:2px;
- margin-top:8px;text-shadow:0 2px 8px #000;
+ color:#fff;
+ font-size:13px;
+ letter-spacing:2px;
+ margin-top:8px;
+ text-shadow:0 2px 8px #000;
 }
+
 .premium-caption{
- color:#f08ad6!important;font-size:11px;
- letter-spacing:1px;font-weight:bold;padding:0 5px;
+ color:#f08ad6!important;
+ font-size:11px;
+ letter-spacing:1px;
+ font-weight:bold;
+ padding:0 5px;
 }
-.preview-count{font-size:12px;color:#c4b5cd;padding:0 5px}
+
+.preview-count{
+ font-size:12px;
+ color:#c4b5cd;
+ padding:0 5px;
+}
+
+.premium-title{
+ color:#fff;
+ font-size:17px;
+ margin:12px 5px 5px;
+ overflow-wrap:anywhere;
+}
+
+.premium-empty{
+ background:#191221;
+ border:1px solid #38243f;
+ border-radius:12px;
+ padding:25px;
+ text-align:center;
+ color:#c4b5cd;
+}
 
 footer{text-align:center;padding:30px 15px;background:#130d1b;color:#bbaac5;font-size:13px;line-height:1.8}
 .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:15px;z-index:10;overflow:auto}
@@ -154,8 +205,8 @@ button:disabled{opacity:.5}
 <section id="premium">
  <h2 class="section-title">Premium Collection</h2>
  <p class="muted">
-  Preview our exclusive digital collections.
-  Unlock the complete collection with premium access.
+  Explore previews of our premium digital collections.
+  Every preview remains locked. Unlock the collection through the available services.
  </p>
 
  <div class="grid" id="premiumGallery">
@@ -276,6 +327,7 @@ const SERVICES={
 const $=id=>document.getElementById(id);
 
 /* LOAD ADMIN-UPLOADED PROFILE PORTRAIT */
+
 async function loadProfilePicture(){
  const picture=$("profilePicture");
 
@@ -310,30 +362,33 @@ async function loadProfilePicture(){
  }
 }
 
-/* CREATE A PREMIUM COLLECTION CARD */
-function createPremiumCard(config){
- const card=document.createElement("div");
+/* CREATE ONE LOCKED PREMIUM ITEM CARD */
+
+function createPremiumItemCard(item){
+ const card=document.createElement("article");
  card.className="gallery-card";
 
  const preview=document.createElement("div");
  preview.className="premium-preview";
 
- if(config.previewPath){
-  const imageURL=db.storage.from(FREE_BUCKET)
-   .getPublicUrl(config.previewPath).data.publicUrl;
+ const imageURL=db.storage.from(FREE_BUCKET)
+  .getPublicUrl(item.preview_path).data.publicUrl;
 
-  const image=document.createElement("img");
-  image.className="premium-blur";
-  image.src=imageURL;
-  image.alt="Blurred premium content preview";
-  image.loading="lazy";
+ const image=document.createElement("img");
+ image.src=imageURL;
+ image.alt="Locked premium content preview";
+ image.loading="lazy";
 
-  image.onerror=()=>{
-   image.remove();
-  };
+ image.onerror=()=>{
+  image.remove();
+  const fallback=document.createElement("p");
+  fallback.className="muted";
+  fallback.textContent="Preview unavailable";
+  fallback.style.textAlign="center";
+  preview.prepend(fallback);
+ };
 
-  preview.appendChild(image);
- }
+ preview.appendChild(image);
 
  const overlay=document.createElement("div");
  overlay.className="premium-overlay";
@@ -343,45 +398,45 @@ function createPremiumCard(config){
  lock.textContent="🔒";
 
  const heading=document.createElement("strong");
- heading.textContent=config.previewPath?"UNLOCK PREMIUM":"PREVIEW COMING SOON";
+ heading.textContent="LOCKED PREMIUM";
 
  overlay.append(lock,heading);
  preview.appendChild(overlay);
 
  const caption=document.createElement("p");
  caption.className="premium-caption";
- caption.textContent=config.caption;
+ caption.textContent=item.media_type==="photo"?"PREMIUM PHOTO":"PREMIUM VIDEO";
 
  const title=document.createElement("h3");
- title.textContent=config.title;
-
- const description=document.createElement("p");
- description.textContent=config.description;
-
- const count=document.createElement("p");
- count.className="preview-count";
- count.textContent=config.count+" premium item(s) available";
+ title.className="premium-title";
+ title.textContent=item.title||"Premium Collection";
 
  const button=document.createElement("button");
  button.className="btn";
- button.textContent=config.buttonText;
  button.style.width="100%";
- button.onclick=()=>openPayment(config.service,config.amount);
 
- card.append(preview,caption,title,description,count,button);
+ if(item.media_type==="photo"){
+  button.textContent="Unlock Photos · ₹99";
+  button.onclick=()=>openPayment("Premium Photos",99);
+ }else{
+  button.textContent="Unlock Videos · ₹249";
+  button.onclick=()=>openPayment("Premium Videos",249);
+ }
+
+ card.append(preview,caption,title,button);
  return card;
 }
 
-/* LOAD PREMIUM PREVIEWS FROM ADMIN UPLOADS */
+/* LOAD ALL PREMIUM PREVIEWS FROM SUPABASE */
+
 async function loadPremiumGallery(){
  const gallery=$("premiumGallery");
  gallery.textContent="Loading premium collections...";
 
  try{
   /*
-   * IMPORTANT:
-   * Only preview_path is requested for premium content.
-   * Original premium file paths are never requested here.
+   * Only these columns are requested.
+   * The original premium file_path is never fetched.
    */
   const result=await db.from("media_items")
    .select("id,title,preview_path,media_type,created_at")
@@ -392,39 +447,24 @@ async function loadPremiumGallery(){
 
   const items=result.data||[];
 
-  const photos=items.filter(item=>
-   item.media_type==="photo" && item.preview_path
-  );
-
-  const videos=items.filter(item=>
-   item.media_type==="video" && item.preview_path
+  const validItems=items.filter(item=>
+   item.preview_path &&
+   (item.media_type==="photo"||item.media_type==="video")
   );
 
   gallery.replaceChildren();
 
-  const photoCard=createPremiumCard({
-   title:"Premium Photos",
-   caption:"PHOTO COLLECTION",
-   description:"Exclusive digital photo collection.",
-   service:"Premium Photos",
-   amount:99,
-   buttonText:"Unlock Photos · ₹99",
-   previewPath:photos.length?photos[0].preview_path:null,
-   count:photos.length
-  });
+  if(!validItems.length){
+   const empty=document.createElement("div");
+   empty.className="premium-empty";
+   empty.textContent="Premium previews will appear here when new content is uploaded.";
+   gallery.appendChild(empty);
+   return;
+  }
 
-  const videoCard=createPremiumCard({
-   title:"Premium Videos",
-   caption:"VIDEO COLLECTION",
-   description:"Exclusive digital video collection.",
-   service:"Premium Videos",
-   amount:249,
-   buttonText:"Unlock Videos · ₹249",
-   previewPath:videos.length?videos[0].preview_path:null,
-   count:videos.length
-  });
-
-  gallery.append(photoCard,videoCard);
+  for(const item of validItems){
+   gallery.appendChild(createPremiumItemCard(item));
+  }
 
  }catch(error){
   console.error("Premium gallery loading failed:",error);
@@ -639,6 +679,7 @@ async function checkSavedStatus(){
 }
 
 /* LOAD FREE GALLERY */
+
 async function loadFreeGallery(){
  const gallery=$("freeGallery");
  gallery.textContent="Loading gallery...";
@@ -693,9 +734,11 @@ async function loadFreeGallery(){
 }
 
 /* INITIALIZE WEBSITE */
+
 loadProfilePicture();
 loadFreeGallery();
 loadPremiumGallery();
+
 </script>
 </body>
 </html>
