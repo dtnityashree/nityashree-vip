@@ -3,27 +3,24 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100b18">
 <title>Nityashree VIP | Owner Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#100b18;color:#fff;font-family:Arial,sans-serif;padding:20px}
+body{margin:0;padding:16px;background:#100b18;color:white;font-family:Arial,sans-serif}
 main{max-width:1000px;margin:auto}
-h1{color:#ed8ad7;margin-bottom:5px}
-h2{font-size:20px}
+h1{color:#ed8ad7}
 p{color:#c9b9d0}
-.card{background:#21162b;padding:22px;border:1px solid #493050;border-radius:16px;margin:18px 0}
-input,select{width:100%;padding:14px;margin:8px 0;border-radius:9px;border:1px solid #62416b;background:#160f20;color:white;outline:none}
-input:focus,select:focus{border-color:#ed8ad7}
+.card{background:#21162b;padding:20px;border:1px solid #493050;border-radius:15px;margin:18px 0}
+input,select{width:100%;padding:14px;margin:8px 0;background:#160f20;color:white;border:1px solid #62416b;border-radius:9px}
 button{padding:13px 18px;border:0;border-radius:9px;background:#dc65bd;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-button:hover{opacity:.88}
+button:disabled{opacity:.5}
+.full{width:100%;margin-top:8px}
 .secondary{background:#493050}
 .danger{background:#a93255}
-.full{width:100%;margin-top:8px}
 .hidden{display:none!important}
 .header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -31,11 +28,11 @@ button:hover{opacity:.88}
 .stat strong{display:block;color:#ed8ad7;font-size:25px;margin-top:8px}
 .item{background:#30233b;padding:15px;margin:14px 0;border-radius:12px;overflow-wrap:anywhere}
 .item img,.item video{width:100%;max-height:350px;object-fit:contain;background:#100b18;border-radius:8px;margin:10px 0}
-.item button{margin-top:8px}
-#message,#loginStatus{color:#ffd2f3;overflow-wrap:anywhere}
+.tag{display:inline-block;background:#493050;padding:6px 10px;border-radius:20px;font-size:12px;margin:4px}
 .small{font-size:13px;color:#bba9c5}
-.tag{display:inline-block;background:#493050;padding:6px 10px;border-radius:20px;font-size:12px;margin:4px 4px 4px 0}
-@media(max-width:500px){body{padding:12px}.card{padding:16px}}
+#message,#loginStatus{overflow-wrap:anywhere;color:#ffd2f3}
+.error{color:#ff9aab}
+@media(max-width:500px){body{padding:10px}.card{padding:15px}}
 </style>
 </head>
 
@@ -52,8 +49,8 @@ button:hover{opacity:.88}
 
 <section class="card" id="login">
  <h2>Owner Login</h2>
- <input id="email" type="email" placeholder="Owner email" autocomplete="username">
- <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+ <input id="email" type="email" placeholder="Owner email">
+ <input id="password" type="password" placeholder="Password">
  <button class="full" id="loginBtn">Login to Dashboard</button>
  <p id="loginStatus"></p>
 </section>
@@ -74,9 +71,10 @@ button:hover{opacity:.88}
  <div class="card">
   <h2>Upload Photos & Videos</h2>
 
-  <input id="title" type="text" placeholder="Enter media title" maxlength="120">
+  <input id="title" type="text" maxlength="120"
+  placeholder="Enter media title">
 
-  <label class="small" for="contentType">Select content category</label>
+  <label class="small">Select content category</label>
   <select id="contentType">
    <option value="free_photo">Free Photos</option>
    <option value="free_video">Free Videos</option>
@@ -85,12 +83,9 @@ button:hover{opacity:.88}
   </select>
 
   <input id="file" type="file"
-   accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+  accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
 
-  <p class="small">
-   Supported: JPG, PNG, WEBP, GIF, MP4, WEBM and MOV.
-   Maximum upload size is subject to your Storage limits.
-  </p>
+  <p class="small">Supported: JPG, PNG, WEBP, GIF, MP4, WEBM and MOV. Maximum upload size depends on Storage limits.</p>
 
   <button class="full" id="uploadBtn">Upload Media</button>
   <p id="message"></p>
@@ -103,7 +98,6 @@ button:hover{opacity:.88}
   </div>
 
   <input id="search" type="search" placeholder="Search media by title...">
-
   <div id="mediaList">
    <p class="small">Your media will appear here.</p>
   </div>
@@ -134,15 +128,15 @@ const $ = id => document.getElementById(id);
 let mediaItems = [];
 let currentUser = null;
 
-function getBucket(accessLevel){
- return accessLevel === "premium"
+function getBucket(level){
+ return level === "premium"
   ? PREMIUM_BUCKET
   : FREE_BUCKET;
 }
 
-function message(text,isError=false){
+function showMessage(text,error=false){
  $("message").textContent=text;
- $("message").style.color=isError?"#ff9aab":"#ffd2f3";
+ $("message").className=error?"error":"";
 }
 
 async function verifyOwner(user){
@@ -153,15 +147,14 @@ async function verifyOwner(user){
   .eq("id",user.id)
   .single();
 
- if(result.error){
-  throw new Error("Could not verify owner role: "+result.error.message);
- }
+ if(result.error) throw result.error;
 
  if(result.data.role !== "owner"){
-  throw new Error("Access denied. Owner account required.");
+  throw new Error("Owner account required.");
  }
 
  currentUser=user;
+
  $("ownerInfo").textContent="Logged in: "+user.email;
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
@@ -172,30 +165,35 @@ async function verifyOwner(user){
 async function login(){
 
  const button=$("loginBtn");
+
  const email=$("email").value.trim();
  const password=$("password").value;
 
- $("loginStatus").textContent="";
-
  if(!email || !password){
-  $("loginStatus").textContent="Enter your email and password.";
+  $("loginStatus").textContent="Enter email and password.";
   return;
  }
 
  button.disabled=true;
- button.textContent="Checking login...";
+ button.textContent="Checking...";
 
  try{
-  const result=await db.auth.signInWithPassword({email,password});
+
+  const result=await db.auth.signInWithPassword({
+   email,password
+  });
 
   if(result.error) throw result.error;
 
   await verifyOwner(result.data.user);
 
  }catch(error){
+
   await db.auth.signOut();
   $("loginStatus").textContent=error.message;
+
  }finally{
+
   button.disabled=false;
   button.textContent="Login to Dashboard";
  }
@@ -212,7 +210,7 @@ async function logout(){
  $("login").classList.remove("hidden");
  $("ownerInfo").textContent="";
  $("password").value="";
- $("loginStatus").textContent="Logged out successfully.";
+ $("loginStatus").textContent="Logged out.";
 }
 
 async function upload(){
@@ -223,22 +221,22 @@ async function upload(){
  const selected=$("contentType").value;
 
  if(!currentUser){
-  message("Please login again.",true);
+  showMessage("Please login again.",true);
   return;
  }
 
  if(!file || !title){
-  message("Choose a file and enter a title.",true);
+  showMessage("Choose a file and enter a title.",true);
   return;
  }
 
- const allowedTypes=[
+ const allowed=[
   "image/jpeg","image/png","image/webp","image/gif",
   "video/mp4","video/webm","video/quicktime"
  ];
 
- if(!allowedTypes.includes(file.type)){
-  message("Unsupported file format.",true);
+ if(!allowed.includes(file.type)){
+  showMessage("Unsupported file format.",true);
   return;
  }
 
@@ -246,19 +244,19 @@ async function upload(){
  const expectsPhoto=selected.endsWith("_photo");
 
  if(isPhoto !== expectsPhoto){
-  message("Selected category does not match your file type.",true);
+  showMessage("File type does not match selected category.",true);
   return;
  }
 
- const accessLevel=selected.startsWith("premium")
-  ? "premium":"free";
+ const level=selected.startsWith("premium")
+  ?"premium":"free";
 
  const category=isPhoto?"photos":"videos";
- const bucket=getBucket(accessLevel);
+ const bucket=getBucket(level);
 
  button.disabled=true;
  button.textContent="Uploading...";
- message("Uploading your media...");
+ showMessage("Uploading...");
 
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const path=crypto.randomUUID()+"-"+safeName;
@@ -267,30 +265,30 @@ async function upload(){
 
  try{
 
-  const uploadResult=await db.storage
+  const storageResult=await db.storage
    .from(bucket)
    .upload(path,file);
 
-  if(uploadResult.error) throw uploadResult.error;
+  if(storageResult.error) throw storageResult.error;
 
   uploaded=true;
 
-  const saveResult=await db
+  const dbResult=await db
    .from("media_items")
    .insert({
     title:title,
     file_path:path,
     media_type:isPhoto?"photo":"video",
-    access_level:accessLevel,
+    access_level:level,
     category:category
    });
 
-  if(saveResult.error) throw saveResult.error;
+  if(dbResult.error) throw dbResult.error;
 
-  message("Upload successful!");
+  showMessage("Upload successful!");
 
-  $("file").value="";
   $("title").value="";
+  $("file").value="";
 
   await loadMedia();
 
@@ -300,9 +298,10 @@ async function upload(){
    await db.storage.from(bucket).remove([path]);
   }
 
-  message("Upload failed: "+error.message,true);
+  showMessage("Upload failed: "+error.message,true);
 
  }finally{
+
   button.disabled=false;
   button.textContent="Upload Media";
  }
@@ -313,20 +312,24 @@ async function loadMedia(){
  const list=$("mediaList");
  list.textContent="Loading media...";
 
- const result=await db
-  .from("media_items")
-  .select("id,title,file_path,media_type,created_at,access_level,category")
-  .order("created_at",{ascending:false});
+ try{
 
- if(result.error){
-  list.textContent="Error: "+result.error.message;
-  return;
+  const result=await db
+   .from("media_items")
+   .select("id,title,file_path,media_type,created_at,access_level,category")
+   .order("created_at",{ascending:false});
+
+  if(result.error) throw result.error;
+
+  mediaItems=result.data || [];
+
+  updateCounts();
+  renderMedia();
+
+ }catch(error){
+
+  list.textContent="Database error: "+error.message;
  }
-
- mediaItems=result.data || [];
-
- updateCounts();
- await renderMedia();
 }
 
 function updateCounts(){
@@ -338,7 +341,7 @@ function updateCounts(){
  mediaItems.filter(x=>x.media_type==="video").length;
 }
 
-async function renderMedia(){
+function renderMedia(){
 
  const list=$("mediaList");
  const query=$("search").value.trim().toLowerCase();
@@ -346,7 +349,7 @@ async function renderMedia(){
  list.replaceChildren();
 
  const filtered=mediaItems.filter(item=>
-  (item.title || "").toLowerCase().includes(query)
+  (item.title||"").toLowerCase().includes(query)
  );
 
  if(filtered.length===0){
@@ -360,64 +363,76 @@ async function renderMedia(){
   div.className="item";
 
   const heading=document.createElement("h3");
-  heading.textContent=item.title;
+  heading.textContent=item.title || "Untitled";
 
   const access=document.createElement("span");
   access.className="tag";
-  access.textContent=(item.access_level || "free").toUpperCase();
+  access.textContent=(item.access_level||"free").toUpperCase();
 
   const category=document.createElement("span");
   category.className="tag";
-  category.textContent=(item.category || item.media_type).toUpperCase();
+  category.textContent=(item.category||item.media_type).toUpperCase();
 
-  div.append(heading,access,category);
-
-  const bucket=getBucket(item.access_level);
-
-  const urlResult=await db.storage
-   .from(bucket)
-   .createSignedUrl(item.file_path,3600);
-
-  if(!urlResult.error){
-
-   const media=document.createElement(
-    item.media_type==="photo"?"img":"video"
-   );
-
-   media.src=urlResult.data.signedUrl;
-
-   if(item.media_type==="photo"){
-    media.alt=item.title;
-    media.loading="lazy";
-   }else{
-    media.controls=true;
-    media.preload="metadata";
-   }
-
-   div.appendChild(media);
-
-  }else{
-
-   const error=document.createElement("p");
-   error.textContent="Preview unavailable: "+urlResult.error.message;
-   div.appendChild(error);
-  }
+  const preview=document.createElement("div");
+  preview.className="small";
+  preview.textContent="Loading preview...";
 
   const del=document.createElement("button");
   del.className="danger";
   del.textContent="Delete";
   del.addEventListener("click",()=>deleteMedia(item,del));
 
-  div.appendChild(del);
+  div.append(heading,access,category,preview,del);
+
+  // Display the record before requesting its preview.
   list.appendChild(div);
+
+  loadPreview(item,preview);
+ }
+}
+
+async function loadPreview(item,container){
+
+ try{
+
+  const bucket=getBucket(item.access_level);
+
+  const result=await db.storage
+   .from(bucket)
+   .createSignedUrl(item.file_path,3600);
+
+  if(result.error) throw result.error;
+
+  const media=document.createElement(
+   item.media_type==="photo"?"img":"video"
+  );
+
+  media.src=result.data.signedUrl;
+
+  if(item.media_type==="photo"){
+   media.alt=item.title;
+   media.loading="lazy";
+  }else{
+   media.controls=true;
+   media.preload="metadata";
+  }
+
+  media.onerror=()=>{
+   container.textContent="Preview failed to load. Check file access and format.";
+  };
+
+  container.replaceChildren(media);
+
+ }catch(error){
+
+  container.textContent="Preview error: "+error.message;
+  container.classList.add("error");
  }
 }
 
 async function deleteMedia(item,button){
 
- if(!confirm("Are you sure you want to delete this media?")){
-  return;
- }
+ if(!confirm("Delete this media permanently?")) return;
 
  button.disabled=true;
  button.textContent="Deleting...";
@@ -437,18 +452,13 @@ async function deleteMedia(item,button){
    .delete()
    .eq("id",item.id);
 
-  if(deleted.error){
-   throw new Error(
-    "File removed, but database record could not be deleted: "+
-    deleted.error.message
-   );
-  }
+  if(deleted.error) throw deleted.error;
 
   await loadMedia();
 
  }catch(error){
 
-  alert(error.message);
+  alert("Delete failed: "+error.message);
   button.disabled=false;
   button.textContent="Delete";
  }
@@ -468,18 +478,12 @@ async function initialize(){
 
   if(result.error) throw result.error;
 
-  const session=result.data.session;
-
-  if(session){
-   try{
-    await verifyOwner(session.user);
-   }catch(error){
-    await db.auth.signOut();
-    $("loginStatus").textContent=error.message;
-   }
+  if(result.data.session){
+   await verifyOwner(result.data.session.user);
   }
 
  }catch(error){
+
   $("loginStatus").textContent="Session error: "+error.message;
  }
 }
