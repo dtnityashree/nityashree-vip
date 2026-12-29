@@ -31,22 +31,17 @@ nav a:hover{color:#f08ad6}
 .hero h1{font-size:46px;margin:12px 0;color:#f08ad6}
 .hero p{line-height:1.7;color:#d3c5d9}
 .hero-portrait{
- width:290px;
- height:350px;
- flex-shrink:0;
- border:2px solid #75436e;
- border-radius:22px;
+ width:290px;height:350px;flex-shrink:0;
+ border:2px solid #75436e;border-radius:22px;
  overflow:hidden;
  box-shadow:0 15px 55px #0009,0 0 25px #e879c533;
  background:#191221;
 }
 .hero-portrait img{
- width:100%;
- height:100%;
- display:block;
- object-fit:cover;
- object-position:center;
+ width:100%;height:100%;display:block;
+ object-fit:cover;object-position:center;
 }
+
 .btn{display:inline-block;border:0;border-radius:9px;padding:13px 20px;background:#df68bd;color:white;font-weight:bold;cursor:pointer}
 section{padding:45px 6%}
 .section-title{color:#f08ad6;font-size:27px;margin-top:0}
@@ -58,10 +53,80 @@ section{padding:45px 6%}
 .tag{color:#f08ad6;font-size:11px;letter-spacing:1px;font-weight:bold}
 .price{font-size:30px;font-weight:bold;color:#f08ad6;margin:14px 0}
 .card button{width:100%;margin-top:8px}
-.gallery-card{background:#191221;border:1px solid #38243f;border-radius:12px;padding:10px;overflow:hidden}
-.gallery-card img,.gallery-card video{width:100%;height:260px;object-fit:cover;border-radius:8px;background:#09070f}
+
+.gallery-card{
+ background:#191221;border:1px solid #38243f;
+ border-radius:12px;padding:10px;overflow:hidden;
+}
+.gallery-card img,.gallery-card video{
+ width:100%;height:260px;object-fit:cover;
+ border-radius:8px;background:#09070f;
+}
 .gallery-card p{padding:0 5px;color:#eee}
-.locked{height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#291c35,#120d19);border-radius:9px;font-size:42px}
+
+/* PREMIUM PREVIEW DESIGN */
+.premium-preview{
+ position:relative;
+ height:220px;
+ overflow:hidden;
+ border-radius:9px;
+ background:#120d19;
+ isolation:isolate;
+}
+.premium-blur{
+ position:absolute;
+ inset:-12px;
+ width:calc(100% + 24px);
+ height:calc(100% + 24px);
+ object-fit:cover;
+ filter:blur(9px) brightness(.55);
+ transform:scale(1.08);
+}
+.premium-crop{
+ position:absolute;
+ left:0;
+ bottom:0;
+ width:65%;
+ height:72%;
+ overflow:hidden;
+ border:2px solid #f08ad6;
+ border-left:0;
+ border-bottom:0;
+ border-radius:0 12px 0 0;
+}
+.premium-crop img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ object-position:center;
+}
+.premium-overlay{
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(transparent,#09070f99);
+ text-align:center;
+ pointer-events:none;
+}
+.premium-overlay .lock-icon{font-size:34px}
+.premium-overlay strong{
+ color:#fff;
+ font-size:13px;
+ letter-spacing:2px;
+ margin-top:8px;
+ text-shadow:0 2px 8px #000;
+}
+.premium-caption{
+ color:#f08ad6!important;
+ font-size:11px;
+ letter-spacing:1px;
+ font-weight:bold;
+ padding:0 5px;
+}
+
 footer{text-align:center;padding:30px 15px;background:#130d1b;color:#bbaac5;font-size:13px;line-height:1.8}
 .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:15px;z-index:10;overflow:auto}
 .modal.show{display:flex}
@@ -69,18 +134,16 @@ footer{text-align:center;padding:30px 15px;background:#130d1b;color:#bbaac5;font
 .modal-box h2{color:#f08ad6;margin-top:0}
 .modal-box input{width:100%;padding:13px;margin:9px 0;background:#100b18;color:white;border:1px solid #60426a;border-radius:8px}
 .qr{display:block;width:100%;max-width:240px;height:240px;object-fit:contain;margin:12px auto;background:white;border-radius:9px}
-.close{float:right;background:#493050;padding:8px 12px}
+.close{float:right;background:#493050;padding:8px 12px;color:white;border:0;border-radius:7px;cursor:pointer}
 .status{padding:12px;border-radius:8px;background:#30203b;margin:12px 0;line-height:1.6}
 .hidden{display:none!important}
 button:disabled{opacity:.5}
 
 @media(max-width:700px){
  .hero{
-  min-height:auto;
-  padding:38px 7%;
+  min-height:auto;padding:38px 7%;
   flex-direction:column-reverse;
-  text-align:center;
-  gap:25px;
+  text-align:center;gap:25px;
  }
  .hero-portrait{width:min(270px,85vw);height:320px}
  .hero h1{font-size:35px}
@@ -112,9 +175,7 @@ button:disabled{opacity:.5}
  </div>
 
  <div class="hero-portrait">
-  <img id="profilePicture"
-   src="nityashree-hero.png"
-   alt="Nityashree Dutta portrait">
+  <img id="profilePicture" src="nityashree-hero.png" alt="Nityashree Dutta portrait">
  </div>
 </div>
 
@@ -135,25 +196,73 @@ button:disabled{opacity:.5}
  </div>
 </section>
 
+<!-- PREMIUM COLLECTION -->
 <section id="premium">
  <h2 class="section-title">Premium Collection</h2>
- <p class="muted">Premium digital collections are available through the services below.</p>
+ <p class="muted">
+  Get a preview of our exclusive digital collections.
+  Unlock the complete collection with premium access.
+ </p>
+
  <div class="grid">
+
   <div class="gallery-card">
-   <div class="locked">🔒</div>
+   <div class="premium-preview">
+    <img class="premium-blur" src="nityashree-hero.png" alt="">
+    <div class="premium-crop">
+     <img src="nityashree-hero.png" alt="Premium photo preview">
+    </div>
+    <div class="premium-overlay">
+     <span class="lock-icon">🔒</span>
+     <strong>UNLOCK PREMIUM</strong>
+    </div>
+   </div>
+   <p class="premium-caption">PHOTO COLLECTION</p>
    <h3>Premium Photos</h3>
    <p>Exclusive digital photo collection.</p>
+   <button class="btn" onclick="openPayment('Premium Photos',99)">
+    Unlock Photos · ₹99
+   </button>
   </div>
+
   <div class="gallery-card">
-   <div class="locked">🔒</div>
+   <div class="premium-preview">
+    <img class="premium-blur" src="nityashree-hero.png" alt="">
+    <div class="premium-crop">
+     <img src="nityashree-hero.png" alt="Premium video preview">
+    </div>
+    <div class="premium-overlay">
+     <span class="lock-icon">🔒</span>
+     <strong>UNLOCK PREMIUM</strong>
+    </div>
+   </div>
+   <p class="premium-caption">VIDEO COLLECTION</p>
    <h3>Premium Videos</h3>
    <p>Exclusive digital video collection.</p>
+   <button class="btn" onclick="openPayment('Premium Videos',249)">
+    Unlock Videos · ₹249
+   </button>
   </div>
+
   <div class="gallery-card">
-   <div class="locked">🔒</div>
+   <div class="premium-preview">
+    <img class="premium-blur" src="nityashree-hero.png" alt="">
+    <div class="premium-crop">
+     <img src="nityashree-hero.png" alt="Extra video preview">
+    </div>
+    <div class="premium-overlay">
+     <span class="lock-icon">🔒</span>
+     <strong>UNLOCK PREMIUM</strong>
+    </div>
+   </div>
+   <p class="premium-caption">EXTRA COLLECTION</p>
    <h3>Extra Videos</h3>
    <p>Additional digital video collection.</p>
+   <button class="btn" onclick="openPayment('Extra Videos',129)">
+    Get Extra Videos · ₹129
+   </button>
   </div>
+
  </div>
 </section>
 
@@ -269,6 +378,16 @@ const SERVICES={
 
 const $=id=>document.getElementById(id);
 
+/* SYNC PROFILE IMAGE TO PREMIUM PREVIEWS */
+function syncPremiumPreviews(){
+ const picture=$("profilePicture");
+ const source=picture.src;
+
+ document.querySelectorAll(".premium-preview img").forEach(img=>{
+  img.src=source;
+ });
+}
+
 /* LOAD ADMIN-UPLOADED PROFILE PORTRAIT */
 async function loadProfilePicture(){
  const picture=$("profilePicture");
@@ -283,6 +402,7 @@ async function loadProfilePicture(){
 
   if(!result.data||!result.data.image_path){
    picture.src="nityashree-hero.png";
+   syncPremiumPreviews();
    return;
   }
 
@@ -294,13 +414,16 @@ async function loadProfilePicture(){
   picture.onerror=()=>{
    picture.onerror=null;
    picture.src="nityashree-hero.png";
+   syncPremiumPreviews();
   };
 
   picture.src=imageURL+"?v="+encodeURIComponent(result.data.updated_at||Date.now());
+  syncPremiumPreviews();
 
  }catch(error){
   console.warn("Profile picture loading failed:",error);
   picture.src="nityashree-hero.png";
+  syncPremiumPreviews();
  }
 }
 
