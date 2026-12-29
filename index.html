@@ -4,385 +4,269 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Nityashree — a fictional AI-generated virtual creator.">
+<meta name="description" content="Nityashree — fictional virtual creator.">
 <title>NITYASHREE | VIP</title>
-
 <style>
-:root {
-  --bg:#09070f;
-  --panel:#171020;
-  --muted:#c2b6cc;
-  --pink:#f08acb;
-  --violet:#a78bfa;
-  --line:#382742;
+:root{
+--bg:#09070f;--panel:#171020;--muted:#c2b6cc;
+--pink:#f08acb;--violet:#a78bfa;--line:#382742;
 }
-* {box-sizing:border-box}
-html {scroll-behavior:smooth}
-body {
-  margin:0;
-  background:radial-gradient(ellipse at 75% 0%,#3b1744 0,transparent 38%),var(--bg);
-  color:white;
-  font-family:Inter,system-ui,Arial,sans-serif;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;background:radial-gradient(ellipse at 75% 0%,#3b1744,transparent 38%),var(--bg);
+color:white;font-family:Arial,system-ui,sans-serif
 }
-a {color:inherit;text-decoration:none}
-.wrap {width:min(1120px,92%);margin:auto}
-header {
-  display:flex;align-items:center;justify-content:space-between;
-  padding:22px 0;border-bottom:1px solid var(--line);
-  flex-wrap:wrap;gap:15px;
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,92%);margin:auto}
+header{
+display:flex;justify-content:space-between;align-items:center;
+padding:22px 0;border-bottom:1px solid var(--line);
+flex-wrap:wrap;gap:15px
 }
-.brand {font-weight:900;letter-spacing:.16em;font-size:18px}
-.brand span {color:var(--pink)}
-nav {display:flex;gap:18px;color:var(--muted);font-size:14px;flex-wrap:wrap}
-nav a:hover {color:white}
-.hero {
-  display:grid;grid-template-columns:1fr .88fr;
-  gap:48px;align-items:center;padding:65px 0;
+.brand{font-weight:900;letter-spacing:3px}
+.brand span{color:var(--pink)}
+nav{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.hero{display:grid;grid-template-columns:1fr .85fr;gap:35px;align-items:center;padding:65px 0}
+.eyebrow,.tag{color:var(--pink);font-size:11px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(44px,7vw,76px);line-height:1;margin:17px 0}
+h1 em{font-style:normal;color:var(--pink)}
+h2{font-size:32px}
+.lead,.sub,.card p{color:var(--muted);line-height:1.8}
+.portrait-wrap,.card{
+background:linear-gradient(145deg,#25172f,#100c17);
+border:1px solid var(--line);border-radius:20px;padding:18px
 }
-.eyebrow {color:var(--pink);font-size:11px;letter-spacing:.24em;font-weight:850}
-h1 {font-size:clamp(44px,7vw,78px);line-height:.98;margin:17px 0 20px}
-h1 em {font-style:normal;color:var(--pink)}
-.lead,.sub {color:var(--muted);line-height:1.8}
-.actions {display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.btn {
-  display:inline-block;padding:13px 20px;border-radius:999px;
-  font-weight:800;background:linear-gradient(110deg,var(--pink),var(--violet));
-  color:#170d20;border:0;cursor:pointer;
+.portrait{width:100%;height:480px;object-fit:cover;border-radius:14px}
+section{padding:35px 0 50px}
+.grid,.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card h3{margin:12px 0}
+.price{font-size:30px;color:var(--pink);font-weight:900}
+.btn,.buy-btn{
+display:inline-block;border:0;border-radius:30px;padding:13px 20px;
+background:linear-gradient(110deg,var(--pink),var(--violet));
+color:#170d20;font-weight:900;cursor:pointer
 }
-.btn.secondary {background:transparent;color:white;border:1px solid #6c5278}
-.buy-btn {
-  display:block;width:100%;margin-top:18px;
-  padding:13px 18px;border:0;border-radius:999px;
-  background:linear-gradient(110deg,var(--pink),var(--violet));
-  color:#170d20;font-weight:900;font-size:14px;cursor:pointer;
+.buy-btn{width:100%;margin-top:12px}
+.secondary{background:transparent;color:white;border:1px solid #6c5278}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.media-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.media-card img,.media-card video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#08060c}
+.media-title{padding:12px;font-size:14px}
+.locked{
+aspect-ratio:4/5;display:flex;flex-direction:column;
+justify-content:center;align-items:center;gap:12px;
+background:linear-gradient(145deg,#25172f,#09070f);
+color:#f08acb;font-size:20px;font-weight:900
 }
-.buy-btn:hover {filter:brightness(1.08)}
-.portrait-wrap {
-  padding:10px;border:1px solid #694b72;border-radius:28px;
-  background:linear-gradient(145deg,#4a2853,#17101f);
+.status{color:var(--muted);padding:14px 0}
+.notice{padding:18px;border:1px solid var(--line);border-radius:15px;color:var(--muted);line-height:1.7;font-size:13px}
+#message{display:none;padding:15px;margin:20px 0;background:#21152a;border-radius:12px;color:#f5c8e8}
+footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:13px}
+@media(max-width:760px){
+.hero{grid-template-columns:1fr}.portrait{height:420px}
+.grid,.gallery-grid{grid-template-columns:repeat(2,1fr)}
 }
-.portrait {
-  display:block;width:100%;height:520px;object-fit:cover;
-  object-position:center 27%;border-radius:20px;
-}
-.portrait-label {padding:12px;color:#d8c5e4}
-section {padding:35px 0 55px}
-h2 {font-size:32px;margin:10px 0}
-.grid {display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card {
-  background:linear-gradient(150deg,#1d1528,#100c17);
-  border:1px solid var(--line);border-radius:20px;padding:22px;
-}
-.card h3 {margin:10px 0}
-.card p {color:var(--muted);line-height:1.65;font-size:14px}
-.price {font-size:29px;font-weight:900;color:var(--pink);margin:12px 0}
-.tag {font-size:10px;letter-spacing:.16em;color:#d8b5e8;font-weight:850}
-.gallery-grid {
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
-}
-.media-card {
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:16px;overflow:hidden;
-}
-.media-card img,.media-card video {
-  width:100%;display:block;aspect-ratio:4/5;
-  object-fit:cover;background:#08060c;
-}
-.media-card video {object-fit:contain}
-.media-title {padding:12px;font-size:14px;overflow-wrap:anywhere}
-.gallery-status {color:var(--muted);padding:15px 0}
-.notice {
-  margin:15px 0 35px;border:1px solid #5b4267;
-  background:#1a1222;border-radius:16px;padding:18px;
-  color:#d7c9df;line-height:1.7;font-size:13px;
-}
-#checkoutMessage {
-  display:none;
-  margin:20px 0;
-  padding:16px;
-  border:1px solid #6c5278;
-  background:#1a1222;
-  border-radius:14px;
-  color:#f5c8e8;
-  line-height:1.6;
-}
-footer {
-  border-top:1px solid var(--line);padding:24px 0;
-  color:var(--muted);font-size:13px;
-}
-@media(max-width:760px) {
-  .hero {grid-template-columns:1fr;gap:25px}
-  .portrait {height:440px}
-  .grid,.gallery-grid {grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:460px) {
-  .grid,.gallery-grid {grid-template-columns:1fr}
+@media(max-width:460px){
+.grid,.gallery-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
-
 <body>
 <div class="wrap">
-
 <header>
-  <a class="brand" href="#">NITYASHREE<span>.</span></a>
-  <nav>
-    <a href="#about">About</a>
-    <a href="#experiences">Experiences</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#membership">Membership</a>
-    <a href="admin.html">Admin</a>
-  </nav>
+<a class="brand" href="#">NITYASHREE<span>.</span></a>
+<nav>
+<a href="#about">About</a>
+<a href="#gallery">Free Gallery</a>
+<a href="#premium">Premium</a>
+<a href="#membership">Membership</a>
+<a href="admin.html">Admin</a>
+</nav>
 </header>
 
 <main>
-
 <div class="hero" id="about">
-  <div>
-    <div class="eyebrow">VIRTUAL CREATOR • DIGITAL WORLD</div>
-    <h1>Meet <em>Nityashree.</em></h1>
-    <p class="lead">
-      A digital personality exploring fashion, fitness,
-      travel and everyday inspiration.
-      Step into a thoughtfully curated virtual creator experience.
-    </p>
-    <div class="actions">
-      <a class="btn" href="#membership">Explore Membership</a>
-      <a class="btn secondary" href="#gallery">View Gallery</a>
-    </div>
-  </div>
-
-  <div class="portrait-wrap">
-    <img class="portrait" src="nityashree-hero.png"
-         alt="Nityashree virtual creator portrait">
-    <div class="portrait-label">
-      <strong>NITYASHREE VIP</strong><br>
-      Fashion · Fitness · Travel
-    </div>
-  </div>
+<div>
+<div class="eyebrow">VIRTUAL CREATOR</div>
+<h1>Meet <em>Nityashree.</em></h1>
+<p class="lead">Fashion, fitness, travel and exclusive digital creator content.</p>
+<div class="actions">
+<a class="btn" href="#membership">Explore Membership</a>
+<a class="btn secondary" href="#gallery">Free Gallery</a>
+</div>
+</div>
+<div class="portrait-wrap">
+<img class="portrait" src="nityashree-hero.png" alt="Nityashree virtual creator">
+<h3>NITYASHREE VIP</h3>
+<p class="sub">Fashion · Fitness · Travel</p>
+</div>
 </div>
 
-<section id="experiences">
-  <div class="eyebrow">DIGITAL EXPERIENCES</div>
-  <h2>Explore the Experience</h2>
-  <p class="sub">Discover the latest digital content.</p>
-
-  <div class="grid">
-    <article class="card">
-      <div class="tag">01 / CONTENT</div>
-      <h3>Photo Gallery</h3>
-      <p>Fashion, fitness and travel visuals.</p>
-    </article>
-    <article class="card">
-      <div class="tag">02 / CONTENT</div>
-      <h3>Video Gallery</h3>
-      <p>Short-form creator videos and updates.</p>
-    </article>
-    <article class="card">
-      <div class="tag">03 / INTERACTIVE</div>
-      <h3>AI Video Experience</h3>
-      <p>An interactive experience with a clearly identified AI avatar.</p>
-    </article>
-  </div>
+<section id="gallery">
+<div class="eyebrow">FREE ACCESS</div>
+<h2>Free Gallery</h2>
+<p class="sub">Publicly available photos and videos.</p>
+<h3>Photos</h3>
+<div id="photoGallery" class="gallery-grid">
+<p class="status">Loading photos...</p>
+</div>
+<h3 style="margin-top:35px">Videos</h3>
+<div id="videoGallery" class="gallery-grid">
+<p class="status">Loading videos...</p>
+</div>
 </section>
 
-<section id="gallery">
-  <div class="eyebrow">LATEST UPLOADS</div>
-  <h2>Nityashree's Gallery</h2>
-  <p class="sub">Latest published photos and videos appear here automatically.</p>
-
-  <h3>Photos</h3>
-  <div id="photoGallery" class="gallery-grid">
-    <p class="gallery-status">Loading photos...</p>
-  </div>
-
-  <h3 style="margin-top:35px">Videos</h3>
-  <div id="videoGallery" class="gallery-grid">
-    <p class="gallery-status">Loading videos...</p>
-  </div>
+<section id="premium">
+<div class="eyebrow">EXCLUSIVE CONTENT</div>
+<h2>Premium Gallery</h2>
+<p class="sub">Exclusive content for authorised members.</p>
+<div class="grid">
+<article class="card">
+<div class="locked"><span>🔒</span>Premium Photos</div>
+<h3>Premium Photo Collection</h3>
+<div class="price">₹99</div>
+<p>Exclusive digital photo collection.</p>
+</article>
+<article class="card">
+<div class="locked"><span>🔒</span>Premium Videos</div>
+<h3>Premium Video Collection</h3>
+<div class="price">₹249</div>
+<p>Exclusive digital video collection.</p>
+</article>
+</div>
 </section>
 
 <section id="membership">
-  <div class="eyebrow">MEMBERSHIP</div>
-  <h2>Choose Your Access</h2>
-  <p class="sub">
-    Select your preferred digital experience.
-    Secure payment integration is coming soon.
-  </p>
-
-  <div id="checkoutMessage" role="status" aria-live="polite"></div>
-
-  <div class="grid">
-
-    <article class="card">
-      <div class="tag">MONTHLY ACCESS</div>
-      <h3>Monthly Membership</h3>
-      <div class="price">₹499</div>
-      <p>Planned access to members-only digital content.</p>
-      <button class="buy-btn" onclick="buyPlan('Monthly Membership',499)">
-        Buy Now
-      </button>
-    </article>
-
-    <article class="card">
-      <div class="tag">DIGITAL EXPERIENCE</div>
-      <h3>AI Video Experience</h3>
-      <div class="price">₹249</div>
-      <p>Planned AI-avatar video experience.</p>
-      <button class="buy-btn" onclick="buyPlan('AI Video Experience',249)">
-        Buy Now
-      </button>
-    </article>
-
-    <article class="card">
-      <div class="tag">GROUP EXPERIENCE</div>
-      <h3>Group Digital Event</h3>
-      <div class="price">₹399</div>
-      <p>Planned group digital entertainment event.</p>
-      <button class="buy-btn" onclick="buyPlan('Group Digital Event',399)">
-        Buy Now
-      </button>
-    </article>
-
-    <article class="card">
-      <div class="tag">VIRTUAL EXPERIENCE</div>
-      <h3>Virtual Date Roleplay</h3>
-      <div class="price">₹849</div>
-      <p>A simulated AI-powered roleplay experience only.</p>
-      <button class="buy-btn" onclick="buyPlan('Virtual Date Roleplay',849)">
-        Buy Now
-      </button>
-    </article>
-
-  </div>
+<div class="eyebrow">VIP MEMBERSHIP</div>
+<h2>Choose Your Membership</h2>
+<div id="message" role="status"></div>
+<div class="grid">
+<article class="card">
+<div class="tag">MONTHLY ACCESS</div>
+<h3>Monthly Membership</h3>
+<div class="price">₹499</div>
+<p>Planned access to exclusive digital creator content.</p>
+<button class="buy-btn" onclick="showMessage('Monthly Membership ₹499')">Subscribe</button>
+</article>
+<article class="card">
+<div class="tag">PHOTO COLLECTION</div>
+<h3>Premium Photos</h3>
+<div class="price">₹99</div>
+<p>Exclusive digital photo collection.</p>
+<button class="buy-btn" onclick="showMessage('Premium Photos ₹99')">Unlock</button>
+</article>
+<article class="card">
+<div class="tag">VIDEO COLLECTION</div>
+<h3>Premium Videos</h3>
+<div class="price">₹249</div>
+<p>Exclusive digital video collection.</p>
+<button class="buy-btn" onclick="showMessage('Premium Videos ₹249')">Unlock</button>
+</article>
+</div>
 </section>
 
 <div class="notice">
-  <strong>AI disclosure:</strong>
-  Nityashree is a fictional, AI-generated virtual character.
-  This website offers digital content and simulated AI experiences only.
-  No real-person video call, physical date or in-person meeting is offered.
-  Paid features are not active until secure checkout and access controls
-  are implemented.
+<strong>Disclosure:</strong> Nityashree is a fictional virtual creator.
+Paid digital features are not active until secure payment verification
+and authorised member access are implemented.
 </div>
-
 </main>
 
-<footer>
-  © <span id="year"></span> NITYASHREE VIP · Digital creator experience
-</footer>
-
+<footer>© <span id="year"></span> NITYASHREE VIP</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("year").textContent=new Date().getFullYear();
 
-const SUPABASE_URL = "https://nsofqvavqqjvwlxbtmkv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_2UR8v-kAGrDoqAz33U9Wfw_cNPTj0Wl";
-const BUCKET = "Nityashree-media";
+const SUPABASE_URL="https://nsofqvavqqjvwlxbtmkv.supabase.co";
+const SUPABASE_KEY="sb_publishable_2UR8v-kAGrDoqAz33U9Wfw_cNPTj0Wl";
+const BUCKET="Nityashree-media";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const photoGallery = document.getElementById("photoGallery");
-const videoGallery = document.getElementById("videoGallery");
-
-function buyPlan(plan, price) {
-  const message = document.getElementById("checkoutMessage");
-
-  message.textContent =
-    plan + " selected — ₹" + price +
-    ". Secure payment checkout is not active yet. Please check back later.";
-
-  message.style.display = "block";
-  message.scrollIntoView({ behavior:"smooth", block:"center" });
+function showMessage(plan){
+const box=document.getElementById("message");
+box.textContent=plan+" selected. Secure payment is not active yet.";
+box.style.display="block";
+box.scrollIntoView({behavior:"smooth",block:"center"});
 }
 
-function showMessage(container, message) {
-  container.replaceChildren();
-  const p = document.createElement("p");
-  p.className = "gallery-status";
-  p.textContent = message;
-  container.appendChild(p);
+function showStatus(el,msg){
+el.replaceChildren();
+const p=document.createElement("p");
+p.className="status";
+p.textContent=msg;
+el.appendChild(p);
 }
 
-function addMedia(container, item) {
-  const result = db.storage.from(BUCKET).getPublicUrl(item.file_path);
-  const url = result.data.publicUrl;
+function addMedia(container,item){
+const {data}=db.storage.from(BUCKET).getPublicUrl(item.file_path);
+const card=document.createElement("article");
+card.className="media-card";
+let media;
 
-  const card = document.createElement("article");
-  card.className = "media-card";
+if(item.media_type==="video"){
+media=document.createElement("video");
+media.controls=true;
+media.preload="metadata";
+media.playsInline=true;
+}else{
+media=document.createElement("img");
+media.loading="lazy";
+media.alt=item.title||"Creator photo";
+}
+media.src=data.publicUrl;
+card.appendChild(media);
 
-  let media;
-
-  if (item.media_type === "video") {
-    media = document.createElement("video");
-    media.controls = true;
-    media.preload = "metadata";
-    media.playsInline = true;
-  } else {
-    media = document.createElement("img");
-    media.loading = "lazy";
-    media.alt = item.title || "Nityashree photo";
-  }
-
-  media.src = url;
-  card.appendChild(media);
-
-  if (item.title) {
-    const title = document.createElement("div");
-    title.className = "media-title";
-    title.textContent = item.title;
-    card.appendChild(title);
-  }
-
-  container.appendChild(card);
+if(item.title){
+const title=document.createElement("div");
+title.className="media-title";
+title.textContent=item.title;
+card.appendChild(title);
+}
+container.appendChild(card);
 }
 
-async function loadGallery() {
-  if (!window.supabase) {
-    showMessage(photoGallery, "Gallery service could not load.");
-    showMessage(videoGallery, "Gallery service could not load.");
-    return;
-  }
+async function loadGallery(){
+const photos=document.getElementById("photoGallery");
+const videos=document.getElementById("videoGallery");
 
-  const { data, error } = await db
-    .from("media_items")
-    .select("id,title,file_path,media_type,created_at")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Gallery error:", error);
-    showMessage(photoGallery, "Could not load photos. Please try again.");
-    showMessage(videoGallery, "Could not load videos. Please try again.");
-    return;
-  }
-
-  photoGallery.replaceChildren();
-  videoGallery.replaceChildren();
-
-  let photos = 0;
-  let videos = 0;
-
-  for (const item of (data || [])) {
-    if (!item.file_path) continue;
-
-    if (item.media_type === "video") {
-      addMedia(videoGallery, item);
-      videos++;
-    } else if (item.media_type === "photo") {
-      addMedia(photoGallery, item);
-      photos++;
-    }
-  }
-
-  if (!photos) showMessage(photoGallery, "No photos uploaded yet.");
-  if (!videos) showMessage(videoGallery, "No videos uploaded yet.");
+if(!window.supabase){
+showStatus(photos,"Gallery service unavailable.");
+showStatus(videos,"Gallery service unavailable.");
+return;
 }
 
+const {data,error}=await db
+.from("media_items")
+.select("id,title,file_path,media_type,created_at,access_level")
+.eq("access_level","free")
+.order("created_at",{ascending:false});
+
+if(error){
+console.error(error);
+showStatus(photos,"Could not load photos.");
+showStatus(videos,"Could not load videos.");
+return;
+}
+
+photos.replaceChildren();
+videos.replaceChildren();
+let pc=0,vc=0;
+
+for(const item of data||[]){
+if(!item.file_path)continue;
+if(item.media_type==="video"){
+addMedia(videos,item);vc++;
+}else if(item.media_type==="photo"){
+addMedia(photos,item);pc++;
+}
+}
+if(!pc)showStatus(photos,"No free photos uploaded yet.");
+if(!vc)showStatus(videos,"No free videos uploaded yet.");
+}
 loadGallery();
 </script>
-
 </body>
 </html>
