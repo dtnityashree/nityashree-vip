@@ -19,11 +19,8 @@ nav{display:flex;gap:17px;flex-wrap:wrap;font-size:14px}
 nav a:hover{color:#f08ad6}
 
 .hero{
- min-height:430px;
- padding:45px 8%;
- display:flex;
- align-items:center;
- justify-content:space-between;
+ min-height:430px;padding:45px 8%;display:flex;
+ align-items:center;justify-content:space-between;
  gap:35px;
  background:radial-gradient(ellipse at 75% 50%,#38203b 0%,#170f20 45%,#09070f 85%);
 }
@@ -33,14 +30,10 @@ nav a:hover{color:#f08ad6}
 .hero-portrait{
  width:290px;height:350px;flex-shrink:0;
  border:2px solid #75436e;border-radius:22px;
- overflow:hidden;
- box-shadow:0 15px 55px #0009,0 0 25px #e879c533;
+ overflow:hidden;box-shadow:0 15px 55px #0009,0 0 25px #e879c533;
  background:#191221;
 }
-.hero-portrait img{
- width:100%;height:100%;display:block;
- object-fit:cover;object-position:center;
-}
+.hero-portrait img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
 
 .btn{display:inline-block;border:0;border-radius:9px;padding:13px 20px;background:#df68bd;color:white;font-weight:bold;cursor:pointer}
 section{padding:45px 6%}
@@ -64,68 +57,34 @@ section{padding:45px 6%}
 }
 .gallery-card p{padding:0 5px;color:#eee}
 
-/* PREMIUM PREVIEW DESIGN */
+/* PREMIUM PREVIEW */
 .premium-preview{
- position:relative;
- height:220px;
- overflow:hidden;
- border-radius:9px;
- background:#120d19;
- isolation:isolate;
+ position:relative;height:220px;overflow:hidden;
+ border-radius:9px;background:#120d19;isolation:isolate;
 }
 .premium-blur{
- position:absolute;
- inset:-12px;
- width:calc(100% + 24px);
- height:calc(100% + 24px);
- object-fit:cover;
- filter:blur(9px) brightness(.55);
+ position:absolute;inset:-12px;
+ width:calc(100% + 24px);height:calc(100% + 24px);
+ object-fit:cover;filter:blur(11px) brightness(.55);
  transform:scale(1.08);
 }
-.premium-crop{
- position:absolute;
- left:0;
- bottom:0;
- width:65%;
- height:72%;
- overflow:hidden;
- border:2px solid #f08ad6;
- border-left:0;
- border-bottom:0;
- border-radius:0 12px 0 0;
-}
-.premium-crop img{
- width:100%;
- height:100%;
- object-fit:cover;
- object-position:center;
-}
 .premium-overlay{
- position:absolute;
- inset:0;
- display:flex;
- flex-direction:column;
- align-items:center;
+ position:absolute;inset:0;display:flex;
+ flex-direction:column;align-items:center;
  justify-content:center;
  background:linear-gradient(transparent,#09070f99);
- text-align:center;
- pointer-events:none;
+ text-align:center;pointer-events:none;
 }
 .premium-overlay .lock-icon{font-size:34px}
 .premium-overlay strong{
- color:#fff;
- font-size:13px;
- letter-spacing:2px;
- margin-top:8px;
- text-shadow:0 2px 8px #000;
+ color:#fff;font-size:13px;letter-spacing:2px;
+ margin-top:8px;text-shadow:0 2px 8px #000;
 }
 .premium-caption{
- color:#f08ad6!important;
- font-size:11px;
- letter-spacing:1px;
- font-weight:bold;
- padding:0 5px;
+ color:#f08ad6!important;font-size:11px;
+ letter-spacing:1px;font-weight:bold;padding:0 5px;
 }
+.preview-count{font-size:12px;color:#c4b5cd;padding:0 5px}
 
 footer{text-align:center;padding:30px 15px;background:#130d1b;color:#bbaac5;font-size:13px;line-height:1.8}
 .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:15px;z-index:10;overflow:auto}
@@ -140,11 +99,7 @@ footer{text-align:center;padding:30px 15px;background:#130d1b;color:#bbaac5;font
 button:disabled{opacity:.5}
 
 @media(max-width:700px){
- .hero{
-  min-height:auto;padding:38px 7%;
-  flex-direction:column-reverse;
-  text-align:center;gap:25px;
- }
+ .hero{min-height:auto;padding:38px 7%;flex-direction:column-reverse;text-align:center;gap:25px}
  .hero-portrait{width:min(270px,85vw);height:320px}
  .hero h1{font-size:35px}
  nav{gap:12px}
@@ -196,73 +151,15 @@ button:disabled{opacity:.5}
  </div>
 </section>
 
-<!-- PREMIUM COLLECTION -->
 <section id="premium">
  <h2 class="section-title">Premium Collection</h2>
  <p class="muted">
-  Get a preview of our exclusive digital collections.
+  Preview our exclusive digital collections.
   Unlock the complete collection with premium access.
  </p>
 
- <div class="grid">
-
-  <div class="gallery-card">
-   <div class="premium-preview">
-    <img class="premium-blur" src="nityashree-hero.png" alt="">
-    <div class="premium-crop">
-     <img src="nityashree-hero.png" alt="Premium photo preview">
-    </div>
-    <div class="premium-overlay">
-     <span class="lock-icon">🔒</span>
-     <strong>UNLOCK PREMIUM</strong>
-    </div>
-   </div>
-   <p class="premium-caption">PHOTO COLLECTION</p>
-   <h3>Premium Photos</h3>
-   <p>Exclusive digital photo collection.</p>
-   <button class="btn" onclick="openPayment('Premium Photos',99)">
-    Unlock Photos · ₹99
-   </button>
-  </div>
-
-  <div class="gallery-card">
-   <div class="premium-preview">
-    <img class="premium-blur" src="nityashree-hero.png" alt="">
-    <div class="premium-crop">
-     <img src="nityashree-hero.png" alt="Premium video preview">
-    </div>
-    <div class="premium-overlay">
-     <span class="lock-icon">🔒</span>
-     <strong>UNLOCK PREMIUM</strong>
-    </div>
-   </div>
-   <p class="premium-caption">VIDEO COLLECTION</p>
-   <h3>Premium Videos</h3>
-   <p>Exclusive digital video collection.</p>
-   <button class="btn" onclick="openPayment('Premium Videos',249)">
-    Unlock Videos · ₹249
-   </button>
-  </div>
-
-  <div class="gallery-card">
-   <div class="premium-preview">
-    <img class="premium-blur" src="nityashree-hero.png" alt="">
-    <div class="premium-crop">
-     <img src="nityashree-hero.png" alt="Extra video preview">
-    </div>
-    <div class="premium-overlay">
-     <span class="lock-icon">🔒</span>
-     <strong>UNLOCK PREMIUM</strong>
-    </div>
-   </div>
-   <p class="premium-caption">EXTRA COLLECTION</p>
-   <h3>Extra Videos</h3>
-   <p>Additional digital video collection.</p>
-   <button class="btn" onclick="openPayment('Extra Videos',129)">
-    Get Extra Videos · ₹129
-   </button>
-  </div>
-
+ <div class="grid" id="premiumGallery">
+  <p class="muted">Loading premium collections...</p>
  </div>
 </section>
 
@@ -378,16 +275,6 @@ const SERVICES={
 
 const $=id=>document.getElementById(id);
 
-/* SYNC PROFILE IMAGE TO PREMIUM PREVIEWS */
-function syncPremiumPreviews(){
- const picture=$("profilePicture");
- const source=picture.src;
-
- document.querySelectorAll(".premium-preview img").forEach(img=>{
-  img.src=source;
- });
-}
-
 /* LOAD ADMIN-UPLOADED PROFILE PORTRAIT */
 async function loadProfilePicture(){
  const picture=$("profilePicture");
@@ -402,7 +289,6 @@ async function loadProfilePicture(){
 
   if(!result.data||!result.data.image_path){
    picture.src="nityashree-hero.png";
-   syncPremiumPreviews();
    return;
   }
 
@@ -414,16 +300,135 @@ async function loadProfilePicture(){
   picture.onerror=()=>{
    picture.onerror=null;
    picture.src="nityashree-hero.png";
-   syncPremiumPreviews();
   };
 
   picture.src=imageURL+"?v="+encodeURIComponent(result.data.updated_at||Date.now());
-  syncPremiumPreviews();
 
  }catch(error){
   console.warn("Profile picture loading failed:",error);
   picture.src="nityashree-hero.png";
-  syncPremiumPreviews();
+ }
+}
+
+/* CREATE A PREMIUM COLLECTION CARD */
+function createPremiumCard(config){
+ const card=document.createElement("div");
+ card.className="gallery-card";
+
+ const preview=document.createElement("div");
+ preview.className="premium-preview";
+
+ if(config.previewPath){
+  const imageURL=db.storage.from(FREE_BUCKET)
+   .getPublicUrl(config.previewPath).data.publicUrl;
+
+  const image=document.createElement("img");
+  image.className="premium-blur";
+  image.src=imageURL;
+  image.alt="Blurred premium content preview";
+  image.loading="lazy";
+
+  image.onerror=()=>{
+   image.remove();
+  };
+
+  preview.appendChild(image);
+ }
+
+ const overlay=document.createElement("div");
+ overlay.className="premium-overlay";
+
+ const lock=document.createElement("span");
+ lock.className="lock-icon";
+ lock.textContent="🔒";
+
+ const heading=document.createElement("strong");
+ heading.textContent=config.previewPath?"UNLOCK PREMIUM":"PREVIEW COMING SOON";
+
+ overlay.append(lock,heading);
+ preview.appendChild(overlay);
+
+ const caption=document.createElement("p");
+ caption.className="premium-caption";
+ caption.textContent=config.caption;
+
+ const title=document.createElement("h3");
+ title.textContent=config.title;
+
+ const description=document.createElement("p");
+ description.textContent=config.description;
+
+ const count=document.createElement("p");
+ count.className="preview-count";
+ count.textContent=config.count+" premium item(s) available";
+
+ const button=document.createElement("button");
+ button.className="btn";
+ button.textContent=config.buttonText;
+ button.style.width="100%";
+ button.onclick=()=>openPayment(config.service,config.amount);
+
+ card.append(preview,caption,title,description,count,button);
+ return card;
+}
+
+/* LOAD PREMIUM PREVIEWS FROM ADMIN UPLOADS */
+async function loadPremiumGallery(){
+ const gallery=$("premiumGallery");
+ gallery.textContent="Loading premium collections...";
+
+ try{
+  /*
+   * IMPORTANT:
+   * Only preview_path is requested for premium content.
+   * Original premium file paths are never requested here.
+   */
+  const result=await db.from("media_items")
+   .select("id,title,preview_path,media_type,created_at")
+   .eq("access_level","premium")
+   .order("created_at",{ascending:false});
+
+  if(result.error)throw result.error;
+
+  const items=result.data||[];
+
+  const photos=items.filter(item=>
+   item.media_type==="photo" && item.preview_path
+  );
+
+  const videos=items.filter(item=>
+   item.media_type==="video" && item.preview_path
+  );
+
+  gallery.replaceChildren();
+
+  const photoCard=createPremiumCard({
+   title:"Premium Photos",
+   caption:"PHOTO COLLECTION",
+   description:"Exclusive digital photo collection.",
+   service:"Premium Photos",
+   amount:99,
+   buttonText:"Unlock Photos · ₹99",
+   previewPath:photos.length?photos[0].preview_path:null,
+   count:photos.length
+  });
+
+  const videoCard=createPremiumCard({
+   title:"Premium Videos",
+   caption:"VIDEO COLLECTION",
+   description:"Exclusive digital video collection.",
+   service:"Premium Videos",
+   amount:249,
+   buttonText:"Unlock Videos · ₹249",
+   previewPath:videos.length?videos[0].preview_path:null,
+   count:videos.length
+  });
+
+  gallery.append(photoCard,videoCard);
+
+ }catch(error){
+  console.error("Premium gallery loading failed:",error);
+  gallery.textContent="Premium previews could not be loaded. Please try again later.";
  }
 }
 
@@ -498,6 +503,7 @@ async function loadServiceQR(service){
   area.replaceChildren(img,caption);
 
  }catch(error){
+  console.error("QR loading failed:",error);
   area.textContent="Could not load QR code. Please contact the administrator.";
  }
 }
@@ -576,9 +582,12 @@ async function submitPayment(){
   if(uploadedPath){
    await db.storage.from(PAYMENT_BUCKET).remove([uploadedPath]);
   }
+
+  console.error("Payment submission failed:",error);
   showPaymentMessage("Submission failed: "+error.message,true);
   button.disabled=false;
   button.textContent="Try Again";
+
  }finally{
   submitting=false;
  }
@@ -591,6 +600,7 @@ async function checkSavedStatus(){
 
  try{
   const saved=sessionStorage.getItem("nityashree_payment_request");
+
   if(!saved){
    output.textContent="No payment request found in this browser session.";
    return;
@@ -623,10 +633,12 @@ async function checkSavedStatus(){
   }
 
  }catch(error){
+  console.error("Payment status check failed:",error);
   output.textContent="Could not check status. Please try again.";
  }
 }
 
+/* LOAD FREE GALLERY */
 async function loadFreeGallery(){
  const gallery=$("freeGallery");
  gallery.textContent="Loading gallery...";
@@ -654,6 +666,7 @@ async function loadFreeGallery(){
     .getPublicUrl(item.file_path).data.publicUrl;
 
    let media;
+
    if(item.media_type==="photo"){
     media=document.createElement("img");
     media.loading="lazy";
@@ -674,12 +687,15 @@ async function loadFreeGallery(){
   }
 
  }catch(error){
+  console.error("Free gallery loading failed:",error);
   gallery.textContent="Gallery could not be loaded. Please try again later.";
  }
 }
 
+/* INITIALIZE WEBSITE */
 loadProfilePicture();
 loadFreeGallery();
+loadPremiumGallery();
 </script>
 </body>
 </html>
