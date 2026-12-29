@@ -50,6 +50,13 @@ h1 em {font-style:normal;color:var(--pink)}
   color:#170d20;border:0;cursor:pointer;
 }
 .btn.secondary {background:transparent;color:white;border:1px solid #6c5278}
+.buy-btn {
+  display:block;width:100%;margin-top:18px;
+  padding:13px 18px;border:0;border-radius:999px;
+  background:linear-gradient(110deg,var(--pink),var(--violet));
+  color:#170d20;font-weight:900;font-size:14px;cursor:pointer;
+}
+.buy-btn:hover {filter:brightness(1.08)}
 .portrait-wrap {
   padding:10px;border:1px solid #694b72;border-radius:28px;
   background:linear-gradient(145deg,#4a2853,#17101f);
@@ -88,6 +95,16 @@ h2 {font-size:32px;margin:10px 0}
   margin:15px 0 35px;border:1px solid #5b4267;
   background:#1a1222;border-radius:16px;padding:18px;
   color:#d7c9df;line-height:1.7;font-size:13px;
+}
+#checkoutMessage {
+  display:none;
+  margin:20px 0;
+  padding:16px;
+  border:1px solid #6c5278;
+  background:#1a1222;
+  border-radius:14px;
+  color:#f5c8e8;
+  line-height:1.6;
 }
 footer {
   border-top:1px solid var(--line);padding:24px 0;
@@ -188,14 +205,23 @@ footer {
 <section id="membership">
   <div class="eyebrow">MEMBERSHIP</div>
   <h2>Choose Your Access</h2>
-  <p class="sub">Membership offers are planned. Secure payment integration is pending.</p>
+  <p class="sub">
+    Select your preferred digital experience.
+    Secure payment integration is coming soon.
+  </p>
+
+  <div id="checkoutMessage" role="status" aria-live="polite"></div>
 
   <div class="grid">
+
     <article class="card">
       <div class="tag">MONTHLY ACCESS</div>
       <h3>Monthly Membership</h3>
       <div class="price">₹499</div>
       <p>Planned access to members-only digital content.</p>
+      <button class="buy-btn" onclick="buyPlan('Monthly Membership',499)">
+        Buy Now
+      </button>
     </article>
 
     <article class="card">
@@ -203,6 +229,9 @@ footer {
       <h3>AI Video Experience</h3>
       <div class="price">₹249</div>
       <p>Planned AI-avatar video experience.</p>
+      <button class="buy-btn" onclick="buyPlan('AI Video Experience',249)">
+        Buy Now
+      </button>
     </article>
 
     <article class="card">
@@ -210,6 +239,9 @@ footer {
       <h3>Group Digital Event</h3>
       <div class="price">₹399</div>
       <p>Planned group digital entertainment event.</p>
+      <button class="buy-btn" onclick="buyPlan('Group Digital Event',399)">
+        Buy Now
+      </button>
     </article>
 
     <article class="card">
@@ -217,7 +249,11 @@ footer {
       <h3>Virtual Date Roleplay</h3>
       <div class="price">₹849</div>
       <p>A simulated AI-powered roleplay experience only.</p>
+      <button class="buy-btn" onclick="buyPlan('Virtual Date Roleplay',849)">
+        Buy Now
+      </button>
     </article>
+
   </div>
 </section>
 
@@ -251,6 +287,17 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const photoGallery = document.getElementById("photoGallery");
 const videoGallery = document.getElementById("videoGallery");
+
+function buyPlan(plan, price) {
+  const message = document.getElementById("checkoutMessage");
+
+  message.textContent =
+    plan + " selected — ₹" + price +
+    ". Secure payment checkout is not active yet. Please check back later.";
+
+  message.style.display = "block";
+  message.scrollIntoView({ behavior:"smooth", block:"center" });
+}
 
 function showMessage(container, message) {
   container.replaceChildren();
