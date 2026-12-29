@@ -40,6 +40,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .qr-preview{width:100%;max-width:260px;height:260px;object-fit:contain;background:#100b18;border-radius:10px;margin:12px 0;border:1px solid #493050}
 .qr-card{background:#30233b;padding:15px;margin:14px 0;border-radius:12px}
 .qr-card h3{color:#ed8ad7}
+.profile-preview{width:100%;max-width:280px;height:360px;object-fit:cover;object-position:center top;display:block;background:#100b18;border:1px solid #62416b;border-radius:14px;margin:15px 0}
 @media(max-width:500px){body{padding:10px}.card{padding:15px}}
 </style>
 </head>
@@ -75,6 +76,31 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
  </div>
 
+ <!-- PROFILE PICTURE MANAGER -->
+ <div class="card">
+  <h2>Profile Picture Manager</h2>
+  <p class="small">Upload, replace or delete the website profile picture. JPG, PNG and WEBP only. Maximum 5 MB.</p>
+
+  <img id="profilePreview"
+   class="profile-preview"
+   src="nityashree-hero.png"
+   alt="Nityashree profile preview">
+
+  <input id="profileFile" type="file"
+   accept="image/jpeg,image/png,image/webp">
+
+  <button class="full" id="profileUploadBtn">
+   Upload / Replace Profile Picture
+  </button>
+
+  <button class="full danger" id="profileDeleteBtn">
+   Delete Custom Profile Picture
+  </button>
+
+  <p id="profileMessage"></p>
+ </div>
+
+ <!-- PAYMENT QR MANAGER -->
  <div class="card">
   <div class="header">
    <h2>Payment QR Manager</h2>
@@ -85,6 +111,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div id="qrManager">Loading QR codes...</div>
  </div>
 
+ <!-- PAYMENT REQUESTS -->
  <div class="card">
   <div class="header">
    <h2>Payment Requests</h2>
@@ -106,8 +133,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div id="paymentList">No payment requests loaded.</div>
  </div>
 
+ <!-- MEDIA UPLOAD -->
  <div class="card">
-  <h2>Upload Photos & Videos</h2>
+  <h2>Upload Photos &amp; Videos</h2>
   <input id="title" type="text" maxlength="120" placeholder="Enter media title">
   <label class="small">Select content category</label>
   <select id="contentType">
@@ -122,6 +150,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <p id="message"></p>
  </div>
 
+ <!-- MEDIA LIBRARY -->
  <div class="card">
   <div class="header">
    <h2>Media Library</h2>
@@ -151,6 +180,7 @@ let mediaItems=[];
 let paymentItems=[];
 let qrItems=[];
 let currentUser=null;
+let currentProfilePath=null;
 
 const SERVICES=[
  {name:"Monthly Membership",amount:499,slug:"monthly-membership"},
@@ -176,6 +206,12 @@ function showQRMessage(text,error=false){
  $("qrMessage").textContent=text;
  $("qrMessage").className=error?"error":"";
 }
+function showProfileMessage(text,error=false){
+ $("profileMessage").textContent=text;
+ $("profileMessage").className=error?"error":"";
+}
+
+/* OWNER AUTHENTICATION */
 
 async function verifyOwner(user){
  const result=await db.from("profiles").select("role").eq("id",user.id).single();
@@ -187,7 +223,12 @@ async function verifyOwner(user){
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
 
- await Promise.all([loadMedia(),loadPayments(),loadQRCodes()]);
+ await Promise.all([
+  loadMedia(),
+  loadPayments(),
+  loadQRCodes(),
+  loadProfilePicture()
+ ]);
 }
 
 async function login(){
@@ -222,11 +263,169 @@ async function logout(){
  mediaItems=[];
  paymentItems=[];
  qrItems=[];
+ currentProfilePath=null;
  $("dashboard").classList.add("hidden");
  $("login").classList.remove("hidden");
  $("ownerInfo").textContent="";
  $("password").value="";
  $("loginStatus").textContent="Logged out.";
+}
+
+/* PROFILE PICTURE MANAGER */
+
+async function loadProfilePicture(){
+ try{
+  const result=await db.from("site_profile")
+   .select("image_path")
+   .eq("id","main")
+   .maybeSingle();
+
+  if(result.error)throw result.error;
+
+  if(result.data && result.data.image_path){
+   currentProfilePath=result.data.image_path;
+
+   const url=db.storage.from(FREE_BUCKET)
+    .getPublicUrl(currentProfilePath).data.publicUrl;
+
+   $("profilePreview").src=url+"?v="+Date.now();
+  }else{
+   currentProfilePath=null;
+   $("profilePreview").src="nityashree-hero.png";
+  }
+
+  showProfileMessage("Profile picture loaded.");
+ }catch(error){
+  showProfileMessage("Loading failed: "+error.message,true);
+ }
+}
+
+async function uploadProfilePicture(){
+ const button=$("profileUploadBtn");
+ const file=$("profileFile").files[0];
+
+ if(!currentUser){
+  showProfileMessage("Please login again.",true);
+  return;
+ }
+
+ if(!file){
+  showProfileMessage("Please select a picture first.",true);
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  showProfileMessage("Only JPG, PNG and WEBP are allowed.",true);
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  showProfileMessage("Image must be 5 MB or smaller.",true);
+  return;
+ }
+
+ const oldPath=currentProfilePath;
+ const extension=file.type==="image/png"?"png":
+  file.type==="image/webp"?"webp":"jpg";
+
+ const newPath="profile/"+crypto.randomUUID()+"."+extension;
+
+ button.disabled=true;
+ button.textContent="Uploading...";
+
+ try{
+  const uploaded=await db.storage.from(FREE_BUCKET)
+   .upload(newPath,file,{
+    contentType:file.type,
+    upsert:false
+   });
+
+  if(uploaded.error)throw uploaded.error;
+
+  const saved=await db.from("site_profile").upsert({
+   id:"main",
+   image_path:newPath,
+   updated_at:new Date().toISOString()
+  },{onConflict:"id"});
+
+  if(saved.error){
+   await db.storage.from(FREE_BUCKET).remove([newPath]);
+   throw saved.error;
+  }
+
+  currentProfilePath=newPath;
+
+  const url=db.storage.from(FREE_BUCKET)
+   .getPublicUrl(newPath).data.publicUrl;
+
+  $("profilePreview").src=url+"?v="+Date.now();
+  $("profileFile").value="";
+
+  let message="Profile picture updated successfully!";
+
+  if(oldPath){
+   const removed=await db.storage.from(FREE_BUCKET).remove([oldPath]);
+   if(removed.error){
+    message+=" Old image cleanup failed; please check Storage.";
+   }
+  }
+
+  showProfileMessage(message);
+
+ }catch(error){
+  showProfileMessage("Upload failed: "+error.message,true);
+ }finally{
+  button.disabled=false;
+  button.textContent="Upload / Replace Profile Picture";
+ }
+}
+
+async function deleteProfilePicture(){
+ if(!currentUser){
+  showProfileMessage("Please login again.",true);
+  return;
+ }
+
+ if(!currentProfilePath){
+  showProfileMessage("No custom profile picture to delete.",true);
+  return;
+ }
+
+ if(!confirm("Delete the custom profile picture? The default picture will return.")){
+  return;
+ }
+
+ const button=$("profileDeleteBtn");
+ button.disabled=true;
+ button.textContent="Deleting...";
+
+ try{
+  const oldPath=currentProfilePath;
+
+  const deleted=await db.from("site_profile")
+   .delete()
+   .eq("id","main");
+
+  if(deleted.error)throw deleted.error;
+
+  currentProfilePath=null;
+  $("profilePreview").src="nityashree-hero.png";
+  $("profileFile").value="";
+
+  const removed=await db.storage.from(FREE_BUCKET).remove([oldPath]);
+
+  showProfileMessage(
+   removed.error?
+   "Profile setting deleted. Old image cleanup failed.":
+   "Custom picture deleted. Default picture restored."
+  );
+
+ }catch(error){
+  showProfileMessage("Delete failed: "+error.message,true);
+ }finally{
+  button.disabled=false;
+  button.textContent="Delete Custom Profile Picture";
+ }
 }
 
 /* QR MANAGER */
@@ -720,6 +919,8 @@ $("search").addEventListener("input",renderMedia);
 $("paymentRefreshBtn").addEventListener("click",loadPayments);
 $("paymentFilter").addEventListener("change",renderPayments);
 $("qrRefreshBtn").addEventListener("click",loadQRCodes);
+$("profileUploadBtn").addEventListener("click",uploadProfilePicture);
+$("profileDeleteBtn").addEventListener("click",deleteProfilePicture);
 
 async function initialize(){
  try{
@@ -730,6 +931,7 @@ async function initialize(){
   $("loginStatus").textContent="Session error: "+error.message;
  }
 }
+
 initialize();
 </script>
 </body>
