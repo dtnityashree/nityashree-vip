@@ -4,592 +4,483 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Nityashree — fictional virtual creator.">
+<meta name="theme-color" content="#09070f">
+<meta name="description" content="Nityashree — fictional AI-generated virtual creator.">
 <title>NITYASHREE | VIP</title>
-<style>
-:root{
---bg:#09070f;--panel:#171020;--muted:#c2b6cc;
---pink:#f08acb;--violet:#a78bfa;--line:#382742;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-margin:0;background:radial-gradient(ellipse at 75% 0%,#3b1744,transparent 38%),var(--bg);
-color:white;font-family:Arial,system-ui,sans-serif
-}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(1120px,92%);margin:auto}
-header{
-display:flex;justify-content:space-between;align-items:center;
-padding:22px 0;border-bottom:1px solid var(--line);
-flex-wrap:wrap;gap:15px
-}
-.brand{font-weight:900;letter-spacing:3px}
-.brand span{color:var(--pink)}
-nav{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
-.hero{display:grid;grid-template-columns:1fr .85fr;gap:35px;align-items:center;padding:65px 0}
-.eyebrow,.tag{color:var(--pink);font-size:11px;font-weight:900;letter-spacing:2px}
-h1{font-size:clamp(44px,7vw,76px);line-height:1;margin:17px 0}
-h1 em{font-style:normal;color:var(--pink)}
-h2{font-size:32px}
-.lead,.sub,.card p{color:var(--muted);line-height:1.8}
-.portrait-wrap,.card{
-background:linear-gradient(145deg,#25172f,#100c17);
-border:1px solid var(--line);border-radius:20px;padding:18px
-}
-.portrait{width:100%;height:480px;object-fit:cover;border-radius:14px}
-section{padding:35px 0 50px}
-.grid,.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card h3{margin:12px 0}
-.price{font-size:30px;color:var(--pink);font-weight:900}
-.btn,.buy-btn{
-display:inline-block;border:0;border-radius:30px;padding:13px 20px;
-background:linear-gradient(110deg,var(--pink),var(--violet));
-color:#170d20;font-weight:900;cursor:pointer
-}
-.buy-btn{width:100%;margin-top:12px}
-.secondary{background:transparent;color:white;border:1px solid #6c5278}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
-.media-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.media-card img,.media-card video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#08060c}
-.media-title{padding:12px;font-size:14px}
-.locked{
-aspect-ratio:4/5;display:flex;flex-direction:column;
-justify-content:center;align-items:center;gap:12px;
-background:linear-gradient(145deg,#25172f,#09070f);
-color:#f08acb;font-size:20px;font-weight:900
-}
-.status{color:var(--muted);padding:14px 0}
-.notice{padding:18px;border:1px solid var(--line);border-radius:15px;color:var(--muted);line-height:1.7;font-size:13px}
-#message{display:none;padding:15px;margin:20px 0;background:#21152a;border-radius:12px;color:#f5c8e8}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-/* PAYMENT WINDOW */
-.modal{
-display:none;position:fixed;inset:0;z-index:1000;
-background:#000c;overflow-y:auto;padding:20px;
-align-items:center;justify-content:center
-}
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09070f;color:#fff;font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;background:#130d1b}
+.logo{font-size:23px;font-weight:bold;color:#f08ad6;letter-spacing:2px}
+nav{display:flex;gap:17px;flex-wrap:wrap;font-size:14px}
+nav a:hover{color:#f08ad6}
+.hero{min-height:390px;padding:65px 7%;display:flex;align-items:center;background:linear-gradient(90deg,#09070f 15%,#09070fdd 55%,#09070f66),url('nityashree-hero.png') center/cover}
+.hero-content{max-width:580px}
+.hero h1{font-size:46px;margin:0 0 12px;color:#f08ad6}
+.hero p{line-height:1.7;color:#d3c5d9}
+.btn{display:inline-block;border:0;border-radius:9px;padding:13px 20px;background:#df68bd;color:white;font-weight:bold;cursor:pointer}
+section{padding:45px 6%}
+.section-title{color:#f08ad6;font-size:27px;margin-top:0}
+.muted{color:#c4b5cd;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
+.card{background:#191221;border:1px solid #38243f;border-radius:14px;padding:20px}
+.card h3{margin:8px 0;color:#fff}
+.card p{color:#c4b5cd;line-height:1.6}
+.tag{color:#f08ad6;font-size:11px;letter-spacing:1px;font-weight:bold}
+.price{font-size:30px;font-weight:bold;color:#f08ad6;margin:14px 0}
+.card button{width:100%;margin-top:8px}
+.gallery-card{background:#191221;border:1px solid #38243f;border-radius:12px;padding:10px;overflow:hidden}
+.gallery-card img,.gallery-card video{width:100%;height:260px;object-fit:cover;border-radius:8px;background:#09070f}
+.gallery-card p{padding:0 5px;color:#eee}
+.locked{height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#291c35,#120d19);border-radius:9px;font-size:42px}
+footer{text-align:center;padding:30px 15px;background:#130d1b;color:#bbaac5;font-size:13px;line-height:1.8}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:15px;z-index:10;overflow:auto}
 .modal.show{display:flex}
-.modal-box{
-width:min(480px,100%);background:#171020;
-border:1px solid var(--line);border-radius:20px;
-padding:22px;position:relative
-}
-.modal-box h2{margin-top:5px}
-.close{
-position:absolute;right:18px;top:14px;
-background:none;border:0;color:white;font-size:26px;cursor:pointer
-}
-.field{margin:18px 0}
-.field label{display:block;margin-bottom:8px;color:var(--muted);font-size:14px}
-.field input{
-width:100%;padding:13px;border-radius:10px;
-border:1px solid var(--line);background:#0c0912;color:white
-}
-.qr-image{
-width:100%;max-width:250px;max-height:280px;
-object-fit:contain;background:white;border-radius:12px;
-padding:8px;display:block;margin:15px auto
-}
-.qr-area{
-background:#100c17;border:1px solid var(--line);
-border-radius:14px;padding:15px;text-align:center
-}
-.full-btn{width:100%;margin-top:12px}
-.small-note{font-size:12px;line-height:1.6;color:var(--muted)}
-.result{
-padding:17px;border:1px solid var(--line);
-border-radius:13px;margin-top:15px;line-height:1.7
-}
-.result strong{color:var(--pink)}
-#paymentMessage{font-size:13px;line-height:1.6;color:#f5c8e8;white-space:pre-wrap}
-footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:13px}
-@media(max-width:760px){
-.hero{grid-template-columns:1fr}.portrait{height:420px}
-.grid,.gallery-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:460px){
-.grid,.gallery-grid{grid-template-columns:1fr}
+.modal-box{width:100%;max-width:450px;background:#1b1224;border:1px solid #65416d;border-radius:16px;padding:23px;margin:auto}
+.modal-box h2{color:#f08ad6;margin-top:0}
+.modal-box input{width:100%;padding:13px;margin:9px 0;background:#100b18;color:white;border:1px solid #60426a;border-radius:8px}
+.qr{display:block;width:100%;max-width:240px;height:240px;object-fit:contain;margin:12px auto;background:white;border-radius:9px}
+.close{float:right;background:#493050;padding:8px 12px}
+.status{padding:12px;border-radius:8px;background:#30203b;margin:12px 0;line-height:1.6}
+.hidden{display:none!important}
+button:disabled{opacity:.5}
+@media(max-width:600px){
+ .hero{min-height:330px;padding:40px 7%}
+ .hero h1{font-size:35px}
+ nav{gap:12px}
+ section{padding:35px 5%}
 }
 </style>
 </head>
+
 <body>
-<div class="wrap">
+
 <header>
-<a class="brand" href="#">NITYASHREE<span>.</span></a>
-<nav>
-<a href="#about">About</a>
-<a href="#gallery">Free Gallery</a>
-<a href="#premium">Premium</a>
-<a href="#membership">Membership</a>
-<a href="admin.html">Admin</a>
-</nav>
+ <div class="logo">NITYASHREE</div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#about">About</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#premium">Premium</a>
+  <a href="#membership">Services</a>
+ </nav>
 </header>
 
-<main>
-<div class="hero" id="about">
-<div>
-<div class="eyebrow">VIRTUAL CREATOR</div>
-<h1>Meet <em>Nityashree.</em></h1>
-<p class="lead">Fashion, fitness, travel and exclusive digital creator content.</p>
-<div class="actions">
-<a class="btn" href="#membership">Explore Membership</a>
-<a class="btn secondary" href="#gallery">Free Gallery</a>
-</div>
-</div>
-<div class="portrait-wrap">
-<img class="portrait" src="nityashree-hero.png" alt="Nityashree virtual creator">
-<h3>NITYASHREE VIP</h3>
-<p class="sub">Fashion · Fitness · Travel</p>
-</div>
+<div class="hero" id="home">
+ <div class="hero-content">
+  <div class="tag">VIRTUAL CREATOR EXPERIENCE</div>
+  <h1>Nityashree Dutta</h1>
+  <p>Welcome to my exclusive virtual creator space. Explore photos, videos and premium digital experiences.</p>
+  <a class="btn" href="#membership">Explore Services</a>
+ </div>
 </div>
 
+<section id="about">
+ <h2 class="section-title">About Nityashree</h2>
+ <p class="muted">
+  Nityashree is a fictional AI-generated virtual creator.
+  This website offers digital creator content and non-sexual services.
+  All images and character representations are fictional.
+ </p>
+</section>
+
 <section id="gallery">
-<div class="eyebrow">FREE ACCESS</div>
-<h2>Free Gallery</h2>
-<p class="sub">Publicly available photos and videos.</p>
-<h3>Photos</h3>
-<div id="photoGallery" class="gallery-grid">
-<p class="status">Loading photos...</p>
-</div>
-<h3 style="margin-top:35px">Videos</h3>
-<div id="videoGallery" class="gallery-grid">
-<p class="status">Loading videos...</p>
-</div>
+ <h2 class="section-title">Free Gallery</h2>
+ <p class="muted">Explore the available free photos and videos.</p>
+ <div class="grid" id="freeGallery">
+  <p class="muted">Loading gallery...</p>
+ </div>
 </section>
 
 <section id="premium">
-<div class="eyebrow">EXCLUSIVE CONTENT</div>
-<h2>Premium Gallery</h2>
-<p class="sub">Exclusive content for authorised members.</p>
-<div class="grid">
-<article class="card">
-<div class="locked"><span>🔒</span>Premium Photos</div>
-<h3>Premium Photo Collection</h3>
-<div class="price">₹99</div>
-<p>Exclusive digital photo collection.</p>
-<button class="buy-btn" onclick="openPayment('Premium Photos',99)">Unlock</button>
-</article>
-<article class="card">
-<div class="locked"><span>🔒</span>Premium Videos</div>
-<h3>Premium Video Collection</h3>
-<div class="price">₹249</div>
-<p>Exclusive digital video collection.</p>
-<button class="buy-btn" onclick="openPayment('Premium Videos',249)">Unlock</button>
-</article>
-</div>
+ <h2 class="section-title">Premium Collection</h2>
+ <p class="muted">Premium digital collections are available through the services below.</p>
+ <div class="grid">
+  <div class="gallery-card">
+   <div class="locked">🔒</div>
+   <h3>Premium Photos</h3>
+   <p>Exclusive digital photo collection.</p>
+  </div>
+  <div class="gallery-card">
+   <div class="locked">🔒</div>
+   <h3>Premium Videos</h3>
+   <p>Exclusive digital video collection.</p>
+  </div>
+  <div class="gallery-card">
+   <div class="locked">🔒</div>
+   <h3>Extra Videos</h3>
+   <p>Additional digital video collection.</p>
+  </div>
+ </div>
 </section>
 
 <section id="membership">
-<div class="eyebrow">VIP MEMBERSHIP</div>
-<h2>Choose Your Membership</h2>
-<div id="message" role="status"></div>
-<div class="grid">
-<article class="card">
-<div class="tag">MONTHLY ACCESS</div>
-<h3>Monthly Membership</h3>
-<div class="price">₹499</div>
-<p>Planned access to exclusive digital creator content.</p>
-<button class="buy-btn" onclick="openPayment('Monthly Membership',499)">Subscribe</button>
-</article>
-<article class="card">
-<div class="tag">PHOTO COLLECTION</div>
-<h3>Premium Photos</h3>
-<div class="price">₹99</div>
-<p>Exclusive digital photo collection.</p>
-<button class="buy-btn" onclick="openPayment('Premium Photos',99)">Unlock</button>
-</article>
-<article class="card">
-<div class="tag">VIDEO COLLECTION</div>
-<h3>Premium Videos</h3>
-<div class="price">₹249</div>
-<p>Exclusive digital video collection.</p>
-<button class="buy-btn" onclick="openPayment('Premium Videos',249)">Unlock</button>
-</article>
-</div>
+ <h2 class="section-title">Our Services</h2>
+ <p class="muted">Choose a service and follow the payment instructions.</p>
+
+ <div class="grid">
+
+  <article class="card">
+   <div class="tag">MEMBERSHIP</div>
+   <h3>Monthly Membership</h3>
+   <div class="price">₹499</div>
+   <p>Monthly membership service.</p>
+   <button class="btn" onclick="openPayment('Monthly Membership',499)">Get Membership</button>
+  </article>
+
+  <article class="card">
+   <div class="tag">PHOTO COLLECTION</div>
+   <h3>Premium Photos</h3>
+   <div class="price">₹99</div>
+   <p>Premium digital photo collection.</p>
+   <button class="btn" onclick="openPayment('Premium Photos',99)">Unlock Photos</button>
+  </article>
+
+  <article class="card">
+   <div class="tag">VIDEO CALL SERVICE</div>
+   <h3>Video Call</h3>
+   <div class="price">₹249</div>
+   <p>Request a video call service.</p>
+   <button class="btn" onclick="openPayment('Video Call',249)">Request Video Call</button>
+  </article>
+
+  <article class="card">
+   <div class="tag">VIDEO COLLECTION</div>
+   <h3>Premium Videos</h3>
+   <div class="price">₹249</div>
+   <p>Premium digital video collection.</p>
+   <button class="btn" onclick="openPayment('Premium Videos',249)">Unlock Videos</button>
+  </article>
+
+  <article class="card">
+   <div class="tag">EXTRA COLLECTION</div>
+   <h3>Extra Videos</h3>
+   <div class="price">₹129</div>
+   <p>Additional digital video collection.</p>
+   <button class="btn" onclick="openPayment('Extra Videos',129)">Get Extra Videos</button>
+  </article>
+
+ </div>
 </section>
 
-<div class="notice">
-<strong>Disclosure:</strong> Nityashree is a fictional virtual creator.
-All paid services are digital creator services. Payment requests are
-manually verified by the administrator.
-</div>
-</main>
+<section id="tracking">
+ <h2 class="section-title">Check Payment Status</h2>
+ <p class="muted">Use the same browser and device where you submitted your payment screenshot.</p>
+ <button class="btn" onclick="checkSavedStatus()">Check My Payment Status</button>
+ <div id="savedStatus" class="status hidden"></div>
+</section>
 
-<footer>© <span id="year"></span> NITYASHREE VIP</footer>
-</div>
+<footer>
+ <strong>NITYASHREE VIP</strong><br>
+ Fictional AI-generated virtual creator.<br>
+ All services are non-sexual digital creator services.<br>
+ © 2026 Nityashree VIP. All rights reserved.
+</footer>
 
 <!-- PAYMENT MODAL -->
 <div class="modal" id="paymentModal">
-<div class="modal-box">
-<button class="close" onclick="closePayment()" aria-label="Close">&times;</button>
+ <div class="modal-box">
+  <button class="close" onclick="closePayment()">Close</button>
+  <h2 id="modalTitle">Payment</h2>
+  <p class="muted">Selected service: <strong id="selectedService"></strong></p>
+  <div class="price" id="selectedAmount"></div>
 
-<div id="paymentFormArea">
-<div class="eyebrow">SECURE PAYMENT REQUEST</div>
-<h2 id="selectedService">Selected Service</h2>
-<div class="price" id="selectedAmount">₹0</div>
+  <div id="qrArea" class="status">Loading payment QR...</div>
 
-<div class="qr-area">
-<p><strong>Scan payment QR</strong></p>
-<div id="qrContainer">
-<p class="small-note">Loading payment QR...</p>
-</div>
-</div>
+  <label for="screenshot">Upload payment screenshot</label>
+  <input id="screenshot" type="file" accept="image/jpeg,image/png,image/webp">
 
-<p class="small-note">
-Upload your payment screenshot below. Your request will be sent
-to the administrator for manual verification.
-</p>
+  <p class="muted" style="font-size:12px">
+   Accepted formats: JPG, PNG, WEBP. Maximum size: 5 MB.
+  </p>
 
-<form id="paymentForm">
-<div class="field">
-<label for="screenshot">Payment Screenshot (Required)</label>
-<input
-type="file"
-id="screenshot"
-accept="image/jpeg,image/png,image/webp"
-required
->
-</div>
-<p class="small-note">Accepted: JPG, PNG or WEBP. Maximum size: 5 MB.</p>
-<button class="btn full-btn" id="submitPayment" type="submit">
-Submit Payment Screenshot
-</button>
-</form>
-<div id="paymentMessage"></div>
+  <button class="btn" style="width:100%" id="submitBtn" onclick="submitPayment()">
+   Submit Payment Screenshot
+  </button>
+
+  <div id="paymentMessage" class="status hidden"></div>
+ </div>
 </div>
 
-<div id="trackingArea" style="display:none">
-<div class="eyebrow">PAYMENT REQUEST</div>
-<h2>Request Submitted</h2>
-<div class="result" id="statusResult">
-<strong>Waiting for Admin Approval</strong>
-<p>Your payment screenshot has been submitted.</p>
-</div>
-<button class="btn full-btn" id="checkStatus" onclick="checkPaymentStatus()">
-Check Approval Status
-</button>
-<p class="small-note">
-Keep this browser session open to check your request status.
-</p>
-</div>
-
-</div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.getElementById("year").textContent=new Date().getFullYear();
+"use strict";
 
 const SUPABASE_URL="https://nsofqvavqqjvwlxbtmkv.supabase.co";
 const SUPABASE_KEY="sb_publishable_2UR8v-kAGrDoqAz33U9Wfw_cNPTj0Wl";
-const BUCKET="Nityashree-media";
+
+const FREE_BUCKET="Nityashree-media";
 const PAYMENT_BUCKET="payment-screenshots";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentService="";
-let currentAmount=0;
-let currentRequestId=null;
-let currentTrackingCode=null;
+let selectedService="";
+let selectedAmount=0;
+let submitting=false;
 
-function showStatus(el,msg){
-el.replaceChildren();
-const p=document.createElement("p");
-p.className="status";
-p.textContent=msg;
-el.appendChild(p);
+const SERVICES={
+ "Monthly Membership":499,
+ "Premium Photos":99,
+ "Video Call":249,
+ "Premium Videos":249,
+ "Extra Videos":129
+};
+
+const $=id=>document.getElementById(id);
+
+function showPaymentMessage(message,error=false){
+ const box=$("paymentMessage");
+ box.classList.remove("hidden");
+ box.textContent=message;
+ box.style.background=error?"#612638":"#30203b";
 }
 
-function addMedia(container,item){
-const {data}=db.storage.from(BUCKET).getPublicUrl(item.file_path);
-const card=document.createElement("article");
-card.className="media-card";
-let media;
+function openPayment(service,amount){
+ if(SERVICES[service]!==amount){
+  alert("Invalid service selection.");
+  return;
+ }
 
-if(item.media_type==="video"){
-media=document.createElement("video");
-media.controls=true;
-media.preload="metadata";
-media.playsInline=true;
-}else{
-media=document.createElement("img");
-media.loading="lazy";
-media.alt=item.title||"Creator photo";
-}
-media.src=data.publicUrl;
-card.appendChild(media);
+ selectedService=service;
+ selectedAmount=amount;
 
-if(item.title){
-const title=document.createElement("div");
-title.className="media-title";
-title.textContent=item.title;
-card.appendChild(title);
-}
-container.appendChild(card);
-}
+ $("modalTitle").textContent="Complete Your Payment";
+ $("selectedService").textContent=service;
+ $("selectedAmount").textContent="₹"+amount;
+ $("screenshot").value="";
+ $("paymentMessage").classList.add("hidden");
+ $("submitBtn").disabled=false;
+ $("submitBtn").textContent="Submit Payment Screenshot";
 
-async function loadGallery(){
-const photos=document.getElementById("photoGallery");
-const videos=document.getElementById("videoGallery");
-
-if(!window.supabase){
-showStatus(photos,"Gallery service unavailable.");
-showStatus(videos,"Gallery service unavailable.");
-return;
-}
-
-const {data,error}=await db
-.from("media_items")
-.select("id,title,file_path,media_type,created_at,access_level")
-.eq("access_level","free")
-.order("created_at",{ascending:false});
-
-if(error){
-console.error(error);
-showStatus(photos,"Could not load photos.");
-showStatus(videos,"Could not load videos.");
-return;
-}
-
-photos.replaceChildren();
-videos.replaceChildren();
-let pc=0,vc=0;
-
-for(const item of data||[]){
-if(!item.file_path)continue;
-if(item.media_type==="video"){
-addMedia(videos,item);vc++;
-}else if(item.media_type==="photo"){
-addMedia(photos,item);pc++;
-}
-}
-if(!pc)showStatus(photos,"No free photos uploaded yet.");
-if(!vc)showStatus(videos,"No free videos uploaded yet.");
-}
-
-/* OPEN PAYMENT */
-async function openPayment(service,amount){
-currentService=service;
-currentAmount=amount;
-
-document.getElementById("paymentModal").classList.add("show");
-document.getElementById("paymentFormArea").style.display="block";
-document.getElementById("trackingArea").style.display="none";
-document.getElementById("selectedService").textContent=service;
-document.getElementById("selectedAmount").textContent="₹"+amount;
-document.getElementById("paymentMessage").textContent="";
-document.getElementById("paymentForm").reset();
-document.getElementById("qrContainer").innerHTML=
-'<p class="small-note">Loading payment QR...</p>';
-
-await loadServiceQR(service);
+ $("paymentModal").classList.add("show");
+ loadServiceQR(service);
 }
 
 function closePayment(){
-document.getElementById("paymentModal").classList.remove("show");
+ if(submitting)return;
+ $("paymentModal").classList.remove("show");
 }
 
-/* LOAD QR FROM ADMIN QR MANAGER */
 async function loadServiceQR(service){
-const container=document.getElementById("qrContainer");
+ const area=$("qrArea");
+ area.textContent="Loading payment QR...";
 
-const {data,error}=await db
-.from("service_qr_codes")
-.select("service_name,amount,file_path")
-.eq("service_name",service)
-.maybeSingle();
+ try{
+  const result=await db.from("service_qr_codes")
+   .select("service_name,amount,file_path")
+   .eq("service_name",service)
+   .maybeSingle();
 
-if(error){
-console.error(error);
-container.innerHTML=
-'<p class="small-note">QR could not be loaded. Please contact the administrator.</p>';
-return;
+  if(result.error)throw result.error;
+
+  if(!result.data){
+   area.textContent="Payment QR has not been uploaded yet. Please contact the administrator for payment instructions.";
+   return;
+  }
+
+  if(Number(result.data.amount)!==SERVICES[service]){
+   area.textContent="Payment information needs administrator verification. Please contact the administrator.";
+   return;
+  }
+
+  const url=db.storage.from(FREE_BUCKET)
+   .getPublicUrl(result.data.file_path).data.publicUrl;
+
+  const img=document.createElement("img");
+  img.className="qr";
+  img.alt="Payment QR for "+service;
+  img.src=url;
+
+  const caption=document.createElement("p");
+  caption.textContent="Scan this QR code to pay ₹"+selectedAmount;
+  caption.style.textAlign="center";
+
+  area.replaceChildren(img,caption);
+
+ }catch(error){
+  area.textContent="Could not load QR code. Please contact the administrator.";
+ }
 }
 
-if(!data||!data.file_path){
-container.innerHTML=
-'<p class="small-note">Payment QR has not been uploaded yet. Please contact the administrator for payment instructions.</p>';
-return;
+async function submitPayment(){
+ if(submitting)return;
+
+ const file=$("screenshot").files[0];
+ const button=$("submitBtn");
+
+ if(!selectedService||SERVICES[selectedService]!==selectedAmount){
+  showPaymentMessage("Please select a valid service.",true);
+  return;
+ }
+
+ if(!file){
+  showPaymentMessage("Please upload your payment screenshot.",true);
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  showPaymentMessage("Only JPG, PNG and WEBP images are accepted.",true);
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  showPaymentMessage("Screenshot must be 5 MB or smaller.",true);
+  return;
+ }
+
+ submitting=true;
+ button.disabled=true;
+ button.textContent="Submitting...";
+
+ let uploadedPath=null;
+
+ try{
+  const extension=file.type==="image/png"?"png":
+   file.type==="image/webp"?"webp":"jpg";
+
+  const path="payments/"+crypto.randomUUID()+"."+extension;
+  const trackingCode=crypto.randomUUID();
+
+  const upload=await db.storage.from(PAYMENT_BUCKET).upload(path,file,{
+   contentType:file.type,
+   upsert:false
+  });
+
+  if(upload.error)throw upload.error;
+  uploadedPath=path;
+
+  const result=await db.rpc("submit_payment_request",{
+   p_service_name:selectedService,
+   p_amount:selectedAmount,
+   p_screenshot_path:path,
+   p_tracking_code:trackingCode
+  });
+
+  if(result.error)throw result.error;
+
+  const requestId=result.data;
+
+  sessionStorage.setItem("nityashree_payment_request",JSON.stringify({
+   request_id:requestId,
+   tracking_code:trackingCode
+  }));
+
+  showPaymentMessage(
+   "Payment screenshot submitted successfully! Your request is waiting for administrator approval. Keep this browser session to check your status."
+  );
+
+  button.textContent="Request Submitted";
+  $("screenshot").disabled=true;
+
+ }catch(error){
+  if(uploadedPath){
+   await db.storage.from(PAYMENT_BUCKET).remove([uploadedPath]);
+  }
+  showPaymentMessage("Submission failed: "+error.message,true);
+  button.disabled=false;
+  button.textContent="Try Again";
+ }finally{
+  submitting=false;
+ }
 }
 
-const url=db.storage.from(BUCKET).getPublicUrl(data.file_path).data.publicUrl;
+async function checkSavedStatus(){
+ const output=$("savedStatus");
+ output.classList.remove("hidden");
+ output.textContent="Checking payment status...";
 
-const img=document.createElement("img");
-img.className="qr-image";
-img.alt="Payment QR code";
-img.src=url;
-img.onerror=()=>{
-container.innerHTML=
-'<p class="small-note">QR image unavailable. Please contact the administrator.</p>';
-};
-container.replaceChildren(img);
+ try{
+  const saved=sessionStorage.getItem("nityashree_payment_request");
+  if(!saved){
+   output.textContent="No payment request found in this browser session.";
+   return;
+  }
 
-const label=document.createElement("p");
-label.className="small-note";
-label.textContent="Service: "+service+" | Amount: ₹"+amountText(data.amount);
-container.appendChild(label);
+  const request=JSON.parse(saved);
+
+  const result=await db.rpc("get_payment_status",{
+   p_request_id:request.request_id,
+   p_tracking_code:request.tracking_code
+  });
+
+  if(result.error)throw result.error;
+
+  if(!result.data||!result.data.length){
+   output.textContent="Payment request not found.";
+   return;
+  }
+
+  const payment=result.data[0];
+
+  if(payment.status==="pending"){
+   output.textContent="⏳ Waiting for Admin Approval — "+payment.service_name;
+  }else if(payment.status==="approved"){
+   output.textContent="✅ Payment Approved — "+payment.service_name+". Please follow the administrator's service instructions.";
+  }else if(payment.status==="rejected"){
+   output.textContent="❌ Payment Rejected — "+payment.service_name+". Please contact the administrator.";
+  }else{
+   output.textContent="Current status: "+payment.status;
+  }
+
+ }catch(error){
+  output.textContent="Could not check status. Please try again.";
+ }
 }
 
-function amountText(value){
-return Number(value).toLocaleString("en-IN");
+async function loadFreeGallery(){
+ const gallery=$("freeGallery");
+ gallery.textContent="Loading gallery...";
+
+ try{
+  const result=await db.from("media_items")
+   .select("id,title,file_path,media_type")
+   .eq("access_level","free")
+   .order("created_at",{ascending:false});
+
+  if(result.error)throw result.error;
+
+  gallery.replaceChildren();
+
+  if(!result.data||!result.data.length){
+   gallery.textContent="No free media uploaded yet.";
+   return;
+  }
+
+  for(const item of result.data){
+   const card=document.createElement("div");
+   card.className="gallery-card";
+
+   const url=db.storage.from(FREE_BUCKET)
+    .getPublicUrl(item.file_path).data.publicUrl;
+
+   let media;
+   if(item.media_type==="photo"){
+    media=document.createElement("img");
+    media.loading="lazy";
+    media.alt=item.title||"Nityashree gallery photo";
+   }else{
+    media=document.createElement("video");
+    media.controls=true;
+    media.preload="metadata";
+   }
+
+   media.src=url;
+
+   const title=document.createElement("p");
+   title.textContent=item.title||"Gallery";
+
+   card.append(media,title);
+   gallery.appendChild(card);
+  }
+
+ }catch(error){
+  gallery.textContent="Gallery could not be loaded. Please try again later.";
+ }
 }
 
-/* SUBMIT SCREENSHOT ONLY */
-document.getElementById("paymentForm").addEventListener("submit",async function(event){
-event.preventDefault();
-
-const message=document.getElementById("paymentMessage");
-const button=document.getElementById("submitPayment");
-const file=document.getElementById("screenshot").files[0];
-
-if(!file){
-message.textContent="Please select your payment screenshot.";
-return;
-}
-
-const allowedTypes=["image/jpeg","image/png","image/webp"];
-if(!allowedTypes.includes(file.type)){
-message.textContent="Only JPG, PNG or WEBP images are allowed.";
-return;
-}
-
-if(file.size>5*1024*1024){
-message.textContent="Screenshot must be smaller than 5 MB.";
-return;
-}
-
-if(!crypto.randomUUID){
-message.textContent="Your browser does not support secure submission. Please use an updated browser.";
-return;
-}
-
-button.disabled=true;
-button.textContent="Uploading...";
-message.textContent="Please wait. Uploading your screenshot...";
-
-const trackingCode=crypto.randomUUID();
-const fileId=crypto.randomUUID();
-const extension=file.type==="image/png"?"png":
-file.type==="image/webp"?"webp":"jpg";
-const filePath="payments/"+fileId+"."+extension;
-
-let uploaded=false;
-
-try{
-const {error:uploadError}=await db.storage
-.from(PAYMENT_BUCKET)
-.upload(filePath,file,{
-contentType:file.type,
-upsert:false
-});
-
-if(uploadError)throw uploadError;
-uploaded=true;
-
-message.textContent="Screenshot uploaded. Submitting your request...";
-
-const {data:requestId,error:requestError}=await db.rpc(
-"submit_payment_request",
-{
-p_service_name:currentService,
-p_amount:currentAmount,
-p_screenshot_path:filePath,
-p_tracking_code:trackingCode
-}
-);
-
-if(requestError)throw requestError;
-if(!requestId)throw new Error("Request ID was not returned.");
-
-currentRequestId=requestId;
-currentTrackingCode=trackingCode;
-
-sessionStorage.setItem("nityashree_request_id",requestId);
-sessionStorage.setItem("nityashree_tracking_code",trackingCode);
-
-document.getElementById("paymentFormArea").style.display="none";
-document.getElementById("trackingArea").style.display="block";
-document.getElementById("statusResult").innerHTML=
-"<strong>Waiting for Admin Approval</strong><p>Your screenshot has been submitted successfully. The administrator will review your payment.</p>";
-
-}catch(error){
-console.error(error);
-if(uploaded){
-await db.storage.from(PAYMENT_BUCKET).remove([filePath]);
-}
-message.textContent="Submission failed: "+(error.message||"Please try again.");
-}finally{
-button.disabled=false;
-button.textContent="Submit Payment Screenshot";
-}
-});
-
-/* CHECK STATUS WITHOUT PUBLIC TABLE ACCESS */
-async function checkPaymentStatus(){
-const button=document.getElementById("checkStatus");
-const result=document.getElementById("statusResult");
-
-if(!currentRequestId||!currentTrackingCode){
-currentRequestId=sessionStorage.getItem("nityashree_request_id");
-currentTrackingCode=sessionStorage.getItem("nityashree_tracking_code");
-}
-
-if(!currentRequestId||!currentTrackingCode){
-result.innerHTML="<strong>No active request found.</strong><p>Please submit your payment screenshot again.</p>";
-return;
-}
-
-button.disabled=true;
-button.textContent="Checking...";
-
-try{
-const {data,error}=await db.rpc("get_payment_status",{
-p_request_id:currentRequestId,
-p_tracking_code:currentTrackingCode
-});
-
-if(error)throw error;
-
-const record=Array.isArray(data)?data[0]:data;
-
-if(!record){
-result.innerHTML="<strong>Request not found.</strong><p>Please contact the administrator.</p>";
-return;
-}
-
-if(record.status==="approved"){
-result.innerHTML=
-"<strong>Payment Approved — Enjoy Your Service!</strong><p>Your payment has been approved by the administrator.</p>";
-}else if(record.status==="rejected"){
-result.innerHTML=
-"<strong>Payment Request Rejected</strong><p>Please contact the administrator for assistance.</p>";
-}else{
-result.innerHTML=
-"<strong>Waiting for Admin Approval</strong><p>Your payment is still being reviewed. Please check again later.</p>";
-}
-
-}catch(error){
-console.error(error);
-result.innerHTML="<strong>Unable to check status.</strong><p>Please try again later.</p>";
-}finally{
-button.disabled=false;
-button.textContent="Check Approval Status";
-}
-}
-
-/* RESTORE REQUEST DURING SAME BROWSER SESSION */
-(function restoreRequest(){
-const id=sessionStorage.getItem("nityashree_request_id");
-const token=sessionStorage.getItem("nityashree_tracking_code");
-
-if(id&&token){
-currentRequestId=id;
-currentTrackingCode=token;
-}
-})();
-
-loadGallery();
+loadFreeGallery();
 </script>
 </body>
 </html>
