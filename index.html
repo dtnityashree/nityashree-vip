@@ -17,10 +17,36 @@ header{padding:18px 6%;display:flex;justify-content:space-between;align-items:ce
 .logo{font-size:23px;font-weight:bold;color:#f08ad6;letter-spacing:2px}
 nav{display:flex;gap:17px;flex-wrap:wrap;font-size:14px}
 nav a:hover{color:#f08ad6}
-.hero{min-height:390px;padding:65px 7%;display:flex;align-items:center;background:linear-gradient(90deg,#09070f 15%,#09070fdd 55%,#09070f66),url('nityashree-hero.png') center/cover}
-.hero-content{max-width:580px}
-.hero h1{font-size:46px;margin:0 0 12px;color:#f08ad6}
+
+.hero{
+ min-height:430px;
+ padding:45px 8%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:35px;
+ background:radial-gradient(ellipse at 75% 50%,#38203b 0%,#170f20 45%,#09070f 85%);
+}
+.hero-content{max-width:580px;flex:1}
+.hero h1{font-size:46px;margin:12px 0;color:#f08ad6}
 .hero p{line-height:1.7;color:#d3c5d9}
+.hero-portrait{
+ width:290px;
+ height:350px;
+ flex-shrink:0;
+ border:2px solid #75436e;
+ border-radius:22px;
+ overflow:hidden;
+ box-shadow:0 15px 55px #0009,0 0 25px #e879c533;
+ background:#191221;
+}
+.hero-portrait img{
+ width:100%;
+ height:100%;
+ display:block;
+ object-fit:cover;
+ object-position:center;
+}
 .btn{display:inline-block;border:0;border-radius:9px;padding:13px 20px;background:#df68bd;color:white;font-weight:bold;cursor:pointer}
 section{padding:45px 6%}
 .section-title{color:#f08ad6;font-size:27px;margin-top:0}
@@ -47,8 +73,16 @@ footer{text-align:center;padding:30px 15px;background:#130d1b;color:#bbaac5;font
 .status{padding:12px;border-radius:8px;background:#30203b;margin:12px 0;line-height:1.6}
 .hidden{display:none!important}
 button:disabled{opacity:.5}
-@media(max-width:600px){
- .hero{min-height:330px;padding:40px 7%}
+
+@media(max-width:700px){
+ .hero{
+  min-height:auto;
+  padding:38px 7%;
+  flex-direction:column-reverse;
+  text-align:center;
+  gap:25px;
+ }
+ .hero-portrait{width:min(270px,85vw);height:320px}
  .hero h1{font-size:35px}
  nav{gap:12px}
  section{padding:35px 5%}
@@ -75,6 +109,12 @@ button:disabled{opacity:.5}
   <h1>Nityashree Dutta</h1>
   <p>Welcome to my exclusive virtual creator space. Explore photos, videos and premium digital experiences.</p>
   <a class="btn" href="#membership">Explore Services</a>
+ </div>
+
+ <div class="hero-portrait">
+  <img id="profilePicture"
+   src="nityashree-hero.png"
+   alt="Nityashree Dutta portrait">
  </div>
 </div>
 
@@ -180,7 +220,6 @@ button:disabled{opacity:.5}
  © 2026 Nityashree VIP. All rights reserved.
 </footer>
 
-<!-- PAYMENT MODAL -->
 <div class="modal" id="paymentModal">
  <div class="modal-box">
   <button class="close" onclick="closePayment()">Close</button>
@@ -230,6 +269,41 @@ const SERVICES={
 
 const $=id=>document.getElementById(id);
 
+/* LOAD ADMIN-UPLOADED PROFILE PORTRAIT */
+async function loadProfilePicture(){
+ const picture=$("profilePicture");
+
+ try{
+  const result=await db.from("site_profile")
+   .select("image_path,updated_at")
+   .eq("id","main")
+   .maybeSingle();
+
+  if(result.error)throw result.error;
+
+  if(!result.data||!result.data.image_path){
+   picture.src="nityashree-hero.png";
+   return;
+  }
+
+  const imageURL=db.storage.from(FREE_BUCKET)
+   .getPublicUrl(result.data.image_path).data.publicUrl;
+
+  if(!imageURL)throw new Error("Profile image URL unavailable");
+
+  picture.onerror=()=>{
+   picture.onerror=null;
+   picture.src="nityashree-hero.png";
+  };
+
+  picture.src=imageURL+"?v="+encodeURIComponent(result.data.updated_at||Date.now());
+
+ }catch(error){
+  console.warn("Profile picture loading failed:",error);
+  picture.src="nityashree-hero.png";
+ }
+}
+
 function showPaymentMessage(message,error=false){
  const box=$("paymentMessage");
  box.classList.remove("hidden");
@@ -250,6 +324,7 @@ function openPayment(service,amount){
  $("selectedService").textContent=service;
  $("selectedAmount").textContent="₹"+amount;
  $("screenshot").value="";
+ $("screenshot").disabled=false;
  $("paymentMessage").classList.add("hidden");
  $("submitBtn").disabled=false;
  $("submitBtn").textContent="Submit Payment Screenshot";
@@ -480,6 +555,7 @@ async function loadFreeGallery(){
  }
 }
 
+loadProfilePicture();
 loadFreeGallery();
 </script>
 </body>
