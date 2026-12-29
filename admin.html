@@ -38,6 +38,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .status-pending{background:#8a641e}
 .status-approved{background:#21875b}
 .status-rejected{background:#a93255}
+.qr-preview{width:100%;max-width:260px;height:260px;object-fit:contain;background:#100b18;border-radius:10px;margin:12px 0;border:1px solid #493050}
+.qr-card{background:#30233b;padding:15px;margin:14px 0;border-radius:12px}
+.qr-card h3{color:#ed8ad7}
 @media(max-width:500px){body{padding:10px}.card{padding:15px}}
 </style>
 </head>
@@ -74,6 +77,25 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
  </div>
 
+ <!-- QR CODE MANAGER -->
+ <div class="card">
+  <div class="header">
+   <h2>Payment QR Manager</h2>
+   <button class="secondary" id="qrRefreshBtn">Refresh QR Codes</button>
+  </div>
+
+  <p class="small">
+   Upload a different QR code for each service. You can replace or delete
+   any QR whenever you want. Only image files are accepted.
+  </p>
+
+  <p id="qrMessage"></p>
+  <div id="qrManager">
+   <p class="small">Loading QR codes...</p>
+  </div>
+ </div>
+
+ <!-- PAYMENT REQUESTS -->
  <div class="card">
   <div class="header">
    <h2>Payment Requests</h2>
@@ -103,6 +125,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
  </div>
 
+ <!-- MEDIA UPLOAD -->
  <div class="card">
   <h2>Upload Photos & Videos</h2>
 
@@ -126,6 +149,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <p id="message"></p>
  </div>
 
+ <!-- MEDIA LIBRARY -->
  <div class="card">
   <div class="header">
    <h2>Media Library</h2>
@@ -163,7 +187,14 @@ const $ = id => document.getElementById(id);
 
 let mediaItems = [];
 let paymentItems = [];
+let qrItems = [];
 let currentUser = null;
+
+const SERVICES = [
+ {name:"Monthly Membership",amount:499,slug:"monthly-membership"},
+ {name:"Premium Photos",amount:99,slug:"premium-photos"},
+ {name:"Premium Videos",amount:249,slug:"premium-videos"}
+];
 
 function getBucket(level){
  return level === "premium"
@@ -179,6 +210,11 @@ function showMessage(text,error=false){
 function showPaymentMessage(text,error=false){
  $("paymentMessage").textContent=text;
  $("paymentMessage").className=error?"error":"";
+}
+
+function showQRMessage(text,error=false){
+ $("qrMessage").textContent=text;
+ $("qrMessage").className=error?"error":"";
 }
 
 async function verifyOwner(user){
@@ -201,7 +237,11 @@ async function verifyOwner(user){
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
 
- await Promise.all([loadMedia(),loadPayments()]);
+ await Promise.all([
+  loadMedia(),
+  loadPayments(),
+  loadQRCodes()
+ ]);
 }
 
 async function login(){
@@ -243,6 +283,7 @@ async function logout(){
  currentUser=null;
  mediaItems=[];
  paymentItems=[];
+ qrItems=[];
 
  $("dashboard").classList.add("hidden");
  $("login").classList.remove("hidden");
@@ -250,6 +291,233 @@ async function logout(){
  $("password").value="";
  $("loginStatus").textContent="Logged out.";
 }
+
+/* QR CODE MANAGER */
+
+async function loadQRCodes(){
+
+ const container=$("qrManager");
+ container.textContent="Loading QR codes...";
+
+ try{
+  const result=await db
+   .from("service_qr_codes")
+   .select("*");
+
+  if(result.error) throw result.error;
+
+  qrItems=result.data || [];
+  renderQRCodes();
+
+ }catch(error){
+  container.textContent="QR loading failed: "+error.message;
+  showQRMessage("Could not load QR codes.",true);
+ }
+}
+
+function renderQRCodes(){
+
+ const container=$("qrManager");
+ container.replaceChildren();
+
+ for(const service of SERVICES){
+
+  const saved=qrItems.find(
+   item=>item.service_name===service.name
+  );
+
+  const card=document.createElement("div");
+  card.className="qr-card";
+
+  const heading=document.createElement("h3");
+  heading.textContent=service.name+" — ₹"+service.amount;
+
+  const status=document.createElement("p");
+  status.className="small";
+  status.textContent=saved
+   ?"QR code is uploaded."
+   :"No QR code uploaded yet.";
+
+  card.append(heading,status);
+
+  if(saved){
+
+   const image=document.createElement("img");
+   image.className="qr-preview";
+   image.alt=service.name+" payment QR";
+
+   const urlResult=db.storage
+    .from(FREE_BUCKET)
+    .getPublicUrl(saved.file_path);
+
+   image.src=urlResult.data.publicUrl;
+   card.appendChild(image);
+  }
+
+  const fileInput=document.createElement("input");
+  fileInput.type="file";
+  fileInput.accept="image/jpeg,image/png,image/webp";
+  fileInput.setAttribute("aria-label","Choose QR image for "+service.name);
+
+  const uploadButton=document.createElement("button");
+  uploadButton.className="full";
+  uploadButton.textContent=saved?"Replace QR Code":"Upload QR Code";
+
+  uploadButton.addEventListener("click",()=>{
+   uploadQR(service,fileInput,uploadButton);
+  });
+
+  card.append(fileInput,uploadButton);
+
+  if(saved){
+
+   const deleteButton=document.createElement("button");
+   deleteButton.className="full danger";
+   deleteButton.textContent="Delete QR Code";
+
+   deleteButton.addEventListener("click",()=>{
+    deleteQR(service,saved,deleteButton);
+   });
+
+   card.appendChild(deleteButton);
+  }
+
+  container.appendChild(card);
+ }
+}
+
+async function uploadQR(service,fileInput,button){
+
+ if(!currentUser){
+  showQRMessage("Please login again.",true);
+  return;
+ }
+
+ const file=fileInput.files[0];
+
+ if(!file){
+  showQRMessage("Choose a QR image first.",true);
+  return;
+ }
+
+ const allowed=["image/jpeg","image/png","image/webp"];
+
+ if(!allowed.includes(file.type)){
+  showQRMessage("Only JPG, PNG and WEBP QR images are allowed.",true);
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  showQRMessage("QR image must be 5 MB or smaller.",true);
+  return;
+ }
+
+ const old=qrItems.find(
+  item=>item.service_name===service.name
+ );
+
+ const extension=file.type==="image/png"?"png":
+  file.type==="image/webp"?"webp":"jpg";
+
+ const path="service-qr/"+service.slug+"-"+crypto.randomUUID()+"."+extension;
+
+ button.disabled=true;
+ button.textContent="Uploading...";
+ showQRMessage("Uploading "+service.name+" QR...");
+
+ try{
+
+  const uploadResult=await db.storage
+   .from(FREE_BUCKET)
+   .upload(path,file,{
+    contentType:file.type,
+    upsert:false
+   });
+
+  if(uploadResult.error) throw uploadResult.error;
+
+  const saveResult=await db
+   .from("service_qr_codes")
+   .upsert({
+    service_name:service.name,
+    amount:service.amount,
+    file_path:path,
+    updated_at:new Date().toISOString()
+   },{onConflict:"service_name"});
+
+  if(saveResult.error){
+
+   await db.storage.from(FREE_BUCKET).remove([path]);
+   throw saveResult.error;
+  }
+
+  if(old){
+   const removal=await db.storage
+    .from(FREE_BUCKET)
+    .remove([old.file_path]);
+
+   if(removal.error){
+    showQRMessage(
+     "New QR saved, but old image cleanup failed: "+removal.error.message,
+     true
+    );
+   }else{
+    showQRMessage(service.name+" QR replaced successfully!");
+   }
+  }else{
+   showQRMessage(service.name+" QR uploaded successfully!");
+  }
+
+  await loadQRCodes();
+
+ }catch(error){
+  showQRMessage("QR upload failed: "+error.message,true);
+ }finally{
+  button.disabled=false;
+  button.textContent="Upload / Replace QR";
+ }
+}
+
+async function deleteQR(service,saved,button){
+
+ if(!confirm("Delete the "+service.name+" QR code?")) return;
+
+ button.disabled=true;
+ button.textContent="Deleting...";
+
+ try{
+
+  const result=await db
+   .from("service_qr_codes")
+   .delete()
+   .eq("service_name",service.name)
+   .eq("file_path",saved.file_path);
+
+  if(result.error) throw result.error;
+
+  const removed=await db.storage
+   .from(FREE_BUCKET)
+   .remove([saved.file_path]);
+
+  if(removed.error){
+   showQRMessage(
+    "QR entry deleted, but image cleanup failed: "+removed.error.message,
+    true
+   );
+  }else{
+   showQRMessage(service.name+" QR deleted successfully!");
+  }
+
+  await loadQRCodes();
+
+ }catch(error){
+  showQRMessage("Delete failed: "+error.message,true);
+  button.disabled=false;
+  button.textContent="Delete QR Code";
+ }
+}
+
+/* MEDIA UPLOAD */
 
 async function upload(){
 
@@ -323,7 +591,6 @@ async function upload(){
   if(dbResult.error) throw dbResult.error;
 
   showMessage("Upload successful!");
-
   $("title").value="";
   $("file").value="";
 
@@ -595,7 +862,6 @@ function renderPayments(){
    div.appendChild(actions);
 
   }else{
-
    addText(div,"Reviewed",item.reviewed_at
     ?new Date(item.reviewed_at).toLocaleString()
     :"Not recorded");
@@ -647,7 +913,6 @@ async function reviewPayment(item,newStatus,approve,reject){
   await loadPayments();
 
  }catch(error){
-
   showPaymentMessage("Review failed: "+error.message,true);
   approve.disabled=false;
   reject.disabled=false;
@@ -681,12 +946,13 @@ async function deleteMedia(item,button){
   await loadMedia();
 
  }catch(error){
-
   alert("Delete failed: "+error.message);
   button.disabled=false;
   button.textContent="Delete";
  }
 }
+
+/* BUTTON EVENTS */
 
 $("loginBtn").addEventListener("click",login);
 $("logoutBtn").addEventListener("click",logout);
@@ -695,6 +961,7 @@ $("refreshBtn").addEventListener("click",loadMedia);
 $("search").addEventListener("input",renderMedia);
 $("paymentRefreshBtn").addEventListener("click",loadPayments);
 $("paymentFilter").addEventListener("change",renderPayments);
+$("qrRefreshBtn").addEventListener("click",loadQRCodes);
 
 async function initialize(){
 
