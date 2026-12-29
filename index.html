@@ -62,6 +62,47 @@ color:#f08acb;font-size:20px;font-weight:900
 .status{color:var(--muted);padding:14px 0}
 .notice{padding:18px;border:1px solid var(--line);border-radius:15px;color:var(--muted);line-height:1.7;font-size:13px}
 #message{display:none;padding:15px;margin:20px 0;background:#21152a;border-radius:12px;color:#f5c8e8}
+
+/* PAYMENT WINDOW */
+.modal{
+display:none;position:fixed;inset:0;z-index:1000;
+background:#000c;overflow-y:auto;padding:20px;
+align-items:center;justify-content:center
+}
+.modal.show{display:flex}
+.modal-box{
+width:min(480px,100%);background:#171020;
+border:1px solid var(--line);border-radius:20px;
+padding:22px;position:relative
+}
+.modal-box h2{margin-top:5px}
+.close{
+position:absolute;right:18px;top:14px;
+background:none;border:0;color:white;font-size:26px;cursor:pointer
+}
+.field{margin:18px 0}
+.field label{display:block;margin-bottom:8px;color:var(--muted);font-size:14px}
+.field input{
+width:100%;padding:13px;border-radius:10px;
+border:1px solid var(--line);background:#0c0912;color:white
+}
+.qr-image{
+width:100%;max-width:250px;max-height:280px;
+object-fit:contain;background:white;border-radius:12px;
+padding:8px;display:block;margin:15px auto
+}
+.qr-area{
+background:#100c17;border:1px solid var(--line);
+border-radius:14px;padding:15px;text-align:center
+}
+.full-btn{width:100%;margin-top:12px}
+.small-note{font-size:12px;line-height:1.6;color:var(--muted)}
+.result{
+padding:17px;border:1px solid var(--line);
+border-radius:13px;margin-top:15px;line-height:1.7
+}
+.result strong{color:var(--pink)}
+#paymentMessage{font-size:13px;line-height:1.6;color:#f5c8e8;white-space:pre-wrap}
 footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:13px}
 @media(max-width:760px){
 .hero{grid-template-columns:1fr}.portrait{height:420px}
@@ -127,12 +168,14 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 <h3>Premium Photo Collection</h3>
 <div class="price">₹99</div>
 <p>Exclusive digital photo collection.</p>
+<button class="buy-btn" onclick="openPayment('Premium Photos',99)">Unlock</button>
 </article>
 <article class="card">
 <div class="locked"><span>🔒</span>Premium Videos</div>
 <h3>Premium Video Collection</h3>
 <div class="price">₹249</div>
 <p>Exclusive digital video collection.</p>
+<button class="buy-btn" onclick="openPayment('Premium Videos',249)">Unlock</button>
 </article>
 </div>
 </section>
@@ -147,33 +190,91 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 <h3>Monthly Membership</h3>
 <div class="price">₹499</div>
 <p>Planned access to exclusive digital creator content.</p>
-<button class="buy-btn" onclick="showMessage('Monthly Membership ₹499')">Subscribe</button>
+<button class="buy-btn" onclick="openPayment('Monthly Membership',499)">Subscribe</button>
 </article>
 <article class="card">
 <div class="tag">PHOTO COLLECTION</div>
 <h3>Premium Photos</h3>
 <div class="price">₹99</div>
 <p>Exclusive digital photo collection.</p>
-<button class="buy-btn" onclick="showMessage('Premium Photos ₹99')">Unlock</button>
+<button class="buy-btn" onclick="openPayment('Premium Photos',99)">Unlock</button>
 </article>
 <article class="card">
 <div class="tag">VIDEO COLLECTION</div>
 <h3>Premium Videos</h3>
 <div class="price">₹249</div>
 <p>Exclusive digital video collection.</p>
-<button class="buy-btn" onclick="showMessage('Premium Videos ₹249')">Unlock</button>
+<button class="buy-btn" onclick="openPayment('Premium Videos',249)">Unlock</button>
 </article>
 </div>
 </section>
 
 <div class="notice">
 <strong>Disclosure:</strong> Nityashree is a fictional virtual creator.
-Paid digital features are not active until secure payment verification
-and authorised member access are implemented.
+All paid services are digital creator services. Payment requests are
+manually verified by the administrator.
 </div>
 </main>
 
 <footer>© <span id="year"></span> NITYASHREE VIP</footer>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal" id="paymentModal">
+<div class="modal-box">
+<button class="close" onclick="closePayment()" aria-label="Close">&times;</button>
+
+<div id="paymentFormArea">
+<div class="eyebrow">SECURE PAYMENT REQUEST</div>
+<h2 id="selectedService">Selected Service</h2>
+<div class="price" id="selectedAmount">₹0</div>
+
+<div class="qr-area">
+<p><strong>Scan payment QR</strong></p>
+<div id="qrContainer">
+<p class="small-note">Loading payment QR...</p>
+</div>
+</div>
+
+<p class="small-note">
+Upload your payment screenshot below. Your request will be sent
+to the administrator for manual verification.
+</p>
+
+<form id="paymentForm">
+<div class="field">
+<label for="screenshot">Payment Screenshot (Required)</label>
+<input
+type="file"
+id="screenshot"
+accept="image/jpeg,image/png,image/webp"
+required
+>
+</div>
+<p class="small-note">Accepted: JPG, PNG or WEBP. Maximum size: 5 MB.</p>
+<button class="btn full-btn" id="submitPayment" type="submit">
+Submit Payment Screenshot
+</button>
+</form>
+<div id="paymentMessage"></div>
+</div>
+
+<div id="trackingArea" style="display:none">
+<div class="eyebrow">PAYMENT REQUEST</div>
+<h2>Request Submitted</h2>
+<div class="result" id="statusResult">
+<strong>Waiting for Admin Approval</strong>
+<p>Your payment screenshot has been submitted.</p>
+</div>
+<button class="btn full-btn" id="checkStatus" onclick="checkPaymentStatus()">
+Check Approval Status
+</button>
+<p class="small-note">
+Keep this browser session open to check your request status.
+</p>
+</div>
+
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -183,14 +284,14 @@ document.getElementById("year").textContent=new Date().getFullYear();
 const SUPABASE_URL="https://nsofqvavqqjvwlxbtmkv.supabase.co";
 const SUPABASE_KEY="sb_publishable_2UR8v-kAGrDoqAz33U9Wfw_cNPTj0Wl";
 const BUCKET="Nityashree-media";
+const PAYMENT_BUCKET="payment-screenshots";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-function showMessage(plan){
-const box=document.getElementById("message");
-box.textContent=plan+" selected. Secure payment is not active yet.";
-box.style.display="block";
-box.scrollIntoView({behavior:"smooth",block:"center"});
-}
+let currentService="";
+let currentAmount=0;
+let currentRequestId=null;
+let currentTrackingCode=null;
 
 function showStatus(el,msg){
 el.replaceChildren();
@@ -266,6 +367,228 @@ addMedia(photos,item);pc++;
 if(!pc)showStatus(photos,"No free photos uploaded yet.");
 if(!vc)showStatus(videos,"No free videos uploaded yet.");
 }
+
+/* OPEN PAYMENT */
+async function openPayment(service,amount){
+currentService=service;
+currentAmount=amount;
+
+document.getElementById("paymentModal").classList.add("show");
+document.getElementById("paymentFormArea").style.display="block";
+document.getElementById("trackingArea").style.display="none";
+document.getElementById("selectedService").textContent=service;
+document.getElementById("selectedAmount").textContent="₹"+amount;
+document.getElementById("paymentMessage").textContent="";
+document.getElementById("paymentForm").reset();
+document.getElementById("qrContainer").innerHTML=
+'<p class="small-note">Loading payment QR...</p>';
+
+await loadServiceQR(service);
+}
+
+function closePayment(){
+document.getElementById("paymentModal").classList.remove("show");
+}
+
+/* LOAD QR FROM ADMIN QR MANAGER */
+async function loadServiceQR(service){
+const container=document.getElementById("qrContainer");
+
+const {data,error}=await db
+.from("service_qr_codes")
+.select("service_name,amount,file_path")
+.eq("service_name",service)
+.maybeSingle();
+
+if(error){
+console.error(error);
+container.innerHTML=
+'<p class="small-note">QR could not be loaded. Please contact the administrator.</p>';
+return;
+}
+
+if(!data||!data.file_path){
+container.innerHTML=
+'<p class="small-note">Payment QR has not been uploaded yet. Please contact the administrator for payment instructions.</p>';
+return;
+}
+
+const url=db.storage.from(BUCKET).getPublicUrl(data.file_path).data.publicUrl;
+
+const img=document.createElement("img");
+img.className="qr-image";
+img.alt="Payment QR code";
+img.src=url;
+img.onerror=()=>{
+container.innerHTML=
+'<p class="small-note">QR image unavailable. Please contact the administrator.</p>';
+};
+container.replaceChildren(img);
+
+const label=document.createElement("p");
+label.className="small-note";
+label.textContent="Service: "+service+" | Amount: ₹"+amountText(data.amount);
+container.appendChild(label);
+}
+
+function amountText(value){
+return Number(value).toLocaleString("en-IN");
+}
+
+/* SUBMIT SCREENSHOT ONLY */
+document.getElementById("paymentForm").addEventListener("submit",async function(event){
+event.preventDefault();
+
+const message=document.getElementById("paymentMessage");
+const button=document.getElementById("submitPayment");
+const file=document.getElementById("screenshot").files[0];
+
+if(!file){
+message.textContent="Please select your payment screenshot.";
+return;
+}
+
+const allowedTypes=["image/jpeg","image/png","image/webp"];
+if(!allowedTypes.includes(file.type)){
+message.textContent="Only JPG, PNG or WEBP images are allowed.";
+return;
+}
+
+if(file.size>5*1024*1024){
+message.textContent="Screenshot must be smaller than 5 MB.";
+return;
+}
+
+if(!crypto.randomUUID){
+message.textContent="Your browser does not support secure submission. Please use an updated browser.";
+return;
+}
+
+button.disabled=true;
+button.textContent="Uploading...";
+message.textContent="Please wait. Uploading your screenshot...";
+
+const trackingCode=crypto.randomUUID();
+const fileId=crypto.randomUUID();
+const extension=file.type==="image/png"?"png":
+file.type==="image/webp"?"webp":"jpg";
+const filePath="payments/"+fileId+"."+extension;
+
+let uploaded=false;
+
+try{
+const {error:uploadError}=await db.storage
+.from(PAYMENT_BUCKET)
+.upload(filePath,file,{
+contentType:file.type,
+upsert:false
+});
+
+if(uploadError)throw uploadError;
+uploaded=true;
+
+message.textContent="Screenshot uploaded. Submitting your request...";
+
+const {data:requestId,error:requestError}=await db.rpc(
+"submit_payment_request",
+{
+p_service_name:currentService,
+p_amount:currentAmount,
+p_screenshot_path:filePath,
+p_tracking_code:trackingCode
+}
+);
+
+if(requestError)throw requestError;
+if(!requestId)throw new Error("Request ID was not returned.");
+
+currentRequestId=requestId;
+currentTrackingCode=trackingCode;
+
+sessionStorage.setItem("nityashree_request_id",requestId);
+sessionStorage.setItem("nityashree_tracking_code",trackingCode);
+
+document.getElementById("paymentFormArea").style.display="none";
+document.getElementById("trackingArea").style.display="block";
+document.getElementById("statusResult").innerHTML=
+"<strong>Waiting for Admin Approval</strong><p>Your screenshot has been submitted successfully. The administrator will review your payment.</p>";
+
+}catch(error){
+console.error(error);
+if(uploaded){
+await db.storage.from(PAYMENT_BUCKET).remove([filePath]);
+}
+message.textContent="Submission failed: "+(error.message||"Please try again.");
+}finally{
+button.disabled=false;
+button.textContent="Submit Payment Screenshot";
+}
+});
+
+/* CHECK STATUS WITHOUT PUBLIC TABLE ACCESS */
+async function checkPaymentStatus(){
+const button=document.getElementById("checkStatus");
+const result=document.getElementById("statusResult");
+
+if(!currentRequestId||!currentTrackingCode){
+currentRequestId=sessionStorage.getItem("nityashree_request_id");
+currentTrackingCode=sessionStorage.getItem("nityashree_tracking_code");
+}
+
+if(!currentRequestId||!currentTrackingCode){
+result.innerHTML="<strong>No active request found.</strong><p>Please submit your payment screenshot again.</p>";
+return;
+}
+
+button.disabled=true;
+button.textContent="Checking...";
+
+try{
+const {data,error}=await db.rpc("get_payment_status",{
+p_request_id:currentRequestId,
+p_tracking_code:currentTrackingCode
+});
+
+if(error)throw error;
+
+const record=Array.isArray(data)?data[0]:data;
+
+if(!record){
+result.innerHTML="<strong>Request not found.</strong><p>Please contact the administrator.</p>";
+return;
+}
+
+if(record.status==="approved"){
+result.innerHTML=
+"<strong>Payment Approved — Enjoy Your Service!</strong><p>Your payment has been approved by the administrator.</p>";
+}else if(record.status==="rejected"){
+result.innerHTML=
+"<strong>Payment Request Rejected</strong><p>Please contact the administrator for assistance.</p>";
+}else{
+result.innerHTML=
+"<strong>Waiting for Admin Approval</strong><p>Your payment is still being reviewed. Please check again later.</p>";
+}
+
+}catch(error){
+console.error(error);
+result.innerHTML="<strong>Unable to check status.</strong><p>Please try again later.</p>";
+}finally{
+button.disabled=false;
+button.textContent="Check Approval Status";
+}
+}
+
+/* RESTORE REQUEST DURING SAME BROWSER SESSION */
+(function restoreRequest(){
+const id=sessionStorage.getItem("nityashree_request_id");
+const token=sessionStorage.getItem("nityashree_tracking_code");
+
+if(id&&token){
+currentRequestId=id;
+currentTrackingCode=token;
+}
+})();
+
 loadGallery();
 </script>
 </body>
